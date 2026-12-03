@@ -23,9 +23,17 @@ jobs:
       - name: Compilar
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: gradle assembleRelease --no-daemon --stacktrace
-      - name: Renomear APK
-        run: cp app/build/outputs/apk/release/app-release.apk painel-da-casa.apk
+        run: |
+          ARQ=$(find . -name settings.gradle -not -path "./.git/*" | head -1)
+          if [ -z "$ARQ" ]; then
+            echo "::error::Não achei o settings.gradle no repositório. Envie também os arquivos settings.gradle, build.gradle e gradle.properties."
+            ls -R . | head -50
+            exit 1
+          fi
+          cd "$(dirname "$ARQ")"
+          echo "Projeto encontrado em: $(pwd)"
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/painel-da-casa.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: painel-da-casa
