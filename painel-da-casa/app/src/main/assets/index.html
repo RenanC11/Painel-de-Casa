@@ -6,34 +6,59 @@
 <title>Painel da Casa</title>
 <style>
 :root{
-  --bg:#0a0e13; --card:#131a22; --line:#212b37; --deep:#0f151c;
+  --bg:#0a0e13; --card:#131a22; --line:#212b37; --deep:#0f151c; --glass:rgba(14,19,26,.72);
   --text:#eef2f6; --muted:#8996a7; --soft:#b8c3d1;
-  --accent:#f5b544; --up:#4fd18b; --down:#ff6b6b; --blue:#6cb6ff; --f1:#e10600;
+  --accent:#f5b544; --on-accent:#1a1405; --up:#4fd18b; --down:#ff6b6b; --blue:#6cb6ff; --f1:#e10600;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:calc(100vh / 54)}
 body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:filter 3s}
 body.night{filter:brightness(.55)}
+body.light .up{color:#13894f} body.light .down{color:#d23c3c}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
+.hidden{display:none !important}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 
-.grid{position:absolute;inset:1.6rem;display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.95fr 1.55fr;gap:1.2rem;transition:transform 4s ease}
+/* ---------- Fundo (cor, gradiente ou fotos) ---------- */
+#bg{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+#bg .ph-layer{display:none}
+#bg .scrim{position:absolute;inset:0;display:none}
+body.bg-fotos #bg .ph-layer, body.lay-retrato #bg .ph-layer{display:block}
+body.bg-fotos #bg .scrim{display:block;background:rgba(0,0,0,.45)}
+body.lay-retrato #bg .scrim{display:block;background:linear-gradient(to bottom,rgba(0,0,0,.62) 0,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.78) 100%)}
+.ph-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
+.ph-layer.show{opacity:1}
+
+.view{position:absolute;inset:0;display:none;transition:transform 4s ease}
+body.lay-blocos #vBlocos, body.lay-retrato #vRetrato, body.lay-minimal #vMinimal{display:block}
+
+/* ---------- Layout 1: Blocos ---------- */
+#vBlocos{inset:1.6rem;display:none;flex-direction:column;gap:1.2rem}
+body.lay-blocos #vBlocos{display:flex}
+.brow{display:flex;gap:1.2rem;min-height:0}
+#rowTop{flex:.95}
+#rowBot{flex:1.55}
+.brow.solo{flex:1}
+.brow > .card{flex:1}
+#clock{flex:1.1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.3rem 1.6rem;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;position:relative}
+body.bg-fotos .card{background:var(--glass);border-color:rgba(255,255,255,.08)}
+body.light.bg-fotos .card{border-color:rgba(0,0,0,.06)}
 .card h2{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;white-space:nowrap}
 .card h2 span:last-child{letter-spacing:.04em;text-transform:none;font-weight:400}
 .body{flex:1;min-height:0;display:flex;flex-direction:column}
 .empty{flex:1;display:flex;flex-direction:column;gap:.5rem;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;text-align:center;line-height:1.4}
+.allhidden{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.3rem}
 
-/* Relógio */
 #clock{justify-content:space-between}
 .greet{font-size:1.3rem;color:var(--soft)}
 .time{font-size:7.4rem;font-weight:300;line-height:1;letter-spacing:-.02em}
 .time small{font-size:2.3rem;color:var(--muted);margin-left:.5rem;font-weight:300;letter-spacing:0}
 .date{font-size:1.7rem;font-weight:500;margin-top:.5rem}
-.hint{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem}
-.hint kbd{border:1px solid var(--line);border-radius:.4rem;padding:.05rem .5rem;font-family:inherit;color:var(--soft)}
+.hint{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+kbd{border:1px solid var(--line);border-radius:.4rem;padding:.05rem .5rem;font-family:inherit;color:var(--soft)}
 
-/* Tempo */
 .w-now{display:flex;align-items:center;gap:1rem}
 .w-icon{width:4.6rem;height:4.6rem;flex:none}
 .w-temp{font-size:4rem;font-weight:300;line-height:1}
@@ -48,7 +73,6 @@ body.night{filter:brightness(.55)}
 .w-day .t span{color:var(--muted)}
 .w-day .r{font-size:.78rem;color:var(--blue);margin-top:.1rem}
 
-/* Câmbio */
 .fx{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.3rem;min-height:0}
 .fx + .fx{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.5rem}
 .fx-top{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem}
@@ -60,27 +84,23 @@ body.night{filter:brightness(.55)}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
 .spark{flex:1;height:2.2rem;display:block;min-width:0}
 
-/* Fotos */
-#photos{padding:0;background:#0d1218}
-.ph-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
-.ph-layer.show{opacity:1}
-.ph-tag{position:absolute;left:1.2rem;top:1.1rem;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:.35rem .7rem;border-radius:.5rem;z-index:2}
-#phEmpty{position:absolute;inset:0;padding:2rem}
-#phEmpty svg{width:4rem;height:4rem;opacity:.6}
+#photos{padding:0;background:var(--deep)}
+.ph-empty{position:absolute;inset:0;padding:2rem}
+.ph-empty svg{width:4rem;height:4rem;opacity:.6}
 
-/* Esportes */
 .s-slide{flex:1;display:flex;flex-direction:column;min-height:0;animation:fade .6s ease}
 .t-head{display:flex;align-items:center;gap:1rem;margin-bottom:.9rem}
 .badge{width:3.2rem;height:3.2rem;object-fit:contain;flex:none}
 .badge.sm{width:2.3rem;height:2.3rem}
 .badge.xs{width:1.5rem;height:1.5rem}
-.ph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#1f2833;color:var(--soft);font-weight:700;font-size:.85rem}
+.ph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--line);color:var(--soft);font-weight:700;font-size:.85rem}
 .ph.f1{background:var(--f1);color:#fff;border-radius:.7rem;font-style:italic;font-size:1.2rem;font-weight:800}
 .t-name{font-size:1.5rem;font-weight:500}
 .t-league{font-size:.92rem;color:var(--muted)}
 .sport{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:.35rem;padding:.05rem .4rem;margin-left:.5rem;color:var(--muted);vertical-align:middle}
 .sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:.1rem 0 .6rem}
 .next{background:var(--deep);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1.1rem;margin-bottom:1rem}
+body.bg-fotos .next{background:rgba(0,0,0,.18)}
 .match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.7rem}
 .side{display:flex;flex-direction:column;align-items:center;gap:.45rem;font-size:1.1rem;font-weight:500;min-width:0;text-align:center;line-height:1.2}
 .side span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -95,37 +115,107 @@ body.night{filter:brightness(.55)}
 .res .dt{color:var(--muted);font-size:.88rem}
 .pill{width:1.6rem;height:1.6rem;border-radius:.45rem;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex:none;color:#0a0e13}
 .pill.V{background:var(--up)} .pill.E{background:#c3ccd8} .pill.D{background:var(--down)}
-.pill.p{background:#1f2833;color:var(--soft)} .pill.p1{background:#e8c25a} .pill.p2{background:#c9d1db} .pill.p3{background:#c98b5a}
+.pill.p{background:var(--line);color:var(--soft)} .pill.p1{background:#e8c25a} .pill.p2{background:#c9d1db} .pill.p3{background:#c98b5a}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;min-height:0}
 .pts{color:var(--muted);font-size:.88rem}
 
-/* Notícias */
 .n-list{list-style:none;display:grid;grid-template-rows:repeat(6,1fr);flex:1;min-height:0;animation:fade .8s ease}
 .n-list li{display:flex;flex-direction:column;justify-content:center;gap:.2rem;border-top:1px solid var(--line);min-height:0}
 .n-list li:first-child{border-top:0}
 .n-time{color:var(--muted);font-size:.8rem}
 .n-title{font-size:1.15rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@keyframes fade{from{opacity:0}to{opacity:1}}
 .dots{display:inline-flex;gap:.35rem;align-items:center}
 .dots i{width:.45rem;height:.45rem;border-radius:50%;background:var(--line);display:inline-block}
 .dots i.on{background:var(--soft)}
 
-/* Configurações / boas-vindas */
-.overlay{position:fixed;inset:0;background:rgba(4,7,10,.88);display:flex;align-items:center;justify-content:center;z-index:10}
-.hidden{display:none !important}
-.panel{width:min(54rem,92vw);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:2rem 2.4rem}
-.panel h1{font-size:2rem;font-weight:500;margin-bottom:.3rem}
-.panel .lead{color:var(--muted);font-size:1.05rem;margin-bottom:1.2rem;line-height:1.4}
-.panel section{border-top:1px solid var(--line);padding:1.1rem 0}
-.panel label{display:block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.6rem}
-.panel .step{display:inline-flex;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);color:#1a1405;align-items:center;justify-content:center;font-size:.8rem;margin-right:.5rem;letter-spacing:0}
+/* ---------- Miniaturas (porta-retratos e minimalista) ---------- */
+.wm{display:flex;align-items:center;gap:.9rem}
+.wm svg{width:4rem;height:4rem;flex:none}
+.wm .wt{font-size:3.4rem;font-weight:300;line-height:1}
+.wm .wx b{display:block;font-size:1.15rem;font-weight:500}
+.wm .wx small{font-size:.95rem;opacity:.75}
+.fm{display:flex;gap:1.4rem;align-items:baseline;white-space:nowrap}
+.fm span{font-size:1.1rem}
+.fm b{font-weight:600;font-size:.8rem;letter-spacing:.08em;opacity:.7;margin-right:.35rem}
+.fm i{font-style:normal;font-size:.85rem;margin-left:.35rem}
+.smi{display:flex;align-items:center;gap:.8rem;min-width:0}
+.smi .badge{width:2.2rem;height:2.2rem}
+.smi .sx{min-width:0}
+.smi .sx b{display:block;font-size:1.1rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smi .sx small{display:block;font-size:.88rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smi .sx small em{font-style:normal;color:var(--accent);font-weight:500}
+.nlabel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.nhead{animation:fade .8s ease}
+
+/* ---------- Layout 2: Porta-retratos ---------- */
+#vRetrato{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#vRetrato .r-top{position:absolute;left:3rem;right:3rem;top:2.4rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
+#vRetrato .r-time{font-size:7.6rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+#vRetrato .r-date{font-size:1.7rem;font-weight:500;margin-top:.4rem;opacity:.92}
+#vRetrato .r-bottom{position:absolute;left:3rem;right:3rem;bottom:2.6rem;display:flex;align-items:flex-end;gap:3rem}
+#vRetrato .r-news{flex:1;min-width:0;max-width:62%}
+#vRetrato .r-news .nhead{font-size:1.85rem;font-weight:500;line-height:1.3;margin-top:.5rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vRetrato .r-news .nlabel{text-shadow:none}
+#vRetrato .r-side{margin-left:auto;display:flex;flex-direction:column;gap:.7rem;align-items:flex-end;max-width:34%}
+#vRetrato .chip{background:rgba(0,0,0,.38);border-radius:1rem;padding:.75rem 1.1rem;text-shadow:none}
+#vRetrato .r-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:1.3rem;opacity:.9;max-width:40rem;line-height:1.5}
+#vRetrato .r-empty .ph-qr{justify-content:center}
+
+/* ---------- Layout 3: Minimalista ---------- */
+#vMinimal .m-center{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center}
+#vMinimal .m-greet{font-size:1.5rem;color:var(--muted)}
+#vMinimal .m-time{font-size:13rem;font-weight:200;line-height:1;letter-spacing:-.03em}
+#vMinimal .m-date{font-size:2rem;font-weight:400;color:var(--soft);margin-top:.4rem}
+#vMinimal .m-weather{display:inline-flex;margin-top:2rem}
+#vMinimal .m-bar{position:absolute;left:3rem;right:3rem;bottom:2.4rem;display:flex;gap:1rem;align-items:stretch}
+#vMinimal .chip{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1.2rem;display:flex;align-items:center;min-width:0}
+body.bg-fotos #vMinimal .chip{background:var(--glass);border-color:rgba(255,255,255,.08)}
+#vMinimal .m-news{flex:1;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+#vMinimal .m-news .nhead{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.bg-fotos #vMinimal .m-center{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+body.bg-fotos #vMinimal .m-greet, body.bg-fotos #vMinimal .m-date{color:rgba(255,255,255,.85)}
+
+.k-hint{position:fixed;left:50%;transform:translateX(-50%);top:1.2rem;font-size:.85rem;color:#fff;background:rgba(0,0,0,.45);padding:.45rem .8rem;border-radius:.7rem;z-index:5;transition:opacity 1s}
+.k-hint kbd{color:#fff;border-color:rgba(255,255,255,.4)}
+.k-hint.off{opacity:0}
+
+/* ---------- Configurações ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,7,10,.82);display:flex;align-items:center;justify-content:center;z-index:10}
+.panel{width:min(78rem,94vw);height:90vh;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
+.p-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;padding:1.6rem 2.2rem 1.2rem;border-bottom:1px solid var(--line)}
+.p-head h1{font-size:1.9rem;font-weight:500}
+.p-head .lead{color:var(--muted);font-size:1rem;margin-top:.3rem;line-height:1.4}
+.steps{display:flex;gap:.5rem;align-items:center;white-space:nowrap}
+.steps span{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--muted)}
+.steps span i{width:1.6rem;height:1.6rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.8rem;border:1px solid var(--line)}
+.steps span.on{color:var(--text)} .steps span.on i{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.steps span.done i{background:var(--line)}
+.steps b{width:1.4rem;height:1px;background:var(--line)}
+.p-body{flex:1;display:flex;min-height:0}
+.sidenav{width:16rem;flex:none;border-right:1px solid var(--line);padding:1rem .8rem;display:flex;flex-direction:column;gap:.3rem;overflow:auto}
+.sidenav button{background:transparent;border:0;text-align:left;padding:.75rem 1rem;border-radius:.7rem;font-size:1.08rem;color:var(--soft);display:flex;align-items:center;gap:.7rem}
+.sidenav button i{width:.5rem;height:.5rem;border-radius:50%;background:transparent;flex:none}
+.sidenav button.active{background:var(--deep);color:var(--text);font-weight:500}
+.sidenav button.active i{background:var(--accent)}
+body.wizard .sidenav{display:none}
+.panes{flex:1;overflow:auto;padding:1.6rem 2.2rem 2rem;scroll-behavior:smooth}
+.pane{display:none;animation:fade .3s ease}
+.pane.active{display:block}
+.pane h3{font-size:1.45rem;font-weight:500;margin-bottom:.3rem}
+.pane .desc{color:var(--muted);font-size:1rem;margin-bottom:1.2rem;line-height:1.45}
+.group{border-top:1px solid var(--line);padding:1.2rem 0}
+.group:first-of-type{border-top:0;padding-top:.2rem}
+.group label{display:block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.7rem}
+.p-foot{display:flex;align-items:center;gap:1rem;padding:1rem 2.2rem;border-top:1px solid var(--line)}
+.p-foot .fh{flex:1;color:var(--muted);font-size:.88rem}
+.p-foot button{min-width:10rem}
 .cur{font-size:1.2rem;margin-bottom:.8rem}
 .row{display:flex;gap:.8rem}
 input,button{font:inherit;color:inherit}
-input{flex:1;background:#0d1218;border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem;font-size:1.1rem}
-button{background:#1d2631;border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.05rem;cursor:pointer}
-button.on{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:600}
-button.primary{background:var(--text);color:var(--bg);font-weight:600;width:100%;margin-top:1rem;font-size:1.2rem}
+input{flex:1;background:var(--deep);border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem;font-size:1.1rem;color:var(--text)}
+button{background:var(--deep);border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.05rem;cursor:pointer;color:var(--text)}
+button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button.primary{background:var(--text);color:var(--bg);font-weight:600;border-color:var(--text)}
 [data-f]:focus{outline:.22rem solid var(--accent);outline-offset:.15rem}
 .list{display:grid;gap:.5rem;margin-top:.7rem}
 .list:empty{display:none}
@@ -134,120 +224,232 @@ button.primary{background:var(--text);color:var(--bg);font-weight:600;width:100%
 .mine{margin:0 0 .8rem}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}
 .note{color:var(--muted);font-size:.95rem;line-height:1.45}
-.phone{display:flex;gap:1.6rem;align-items:center}
-.qr{background:#fff;padding:.7rem;border-radius:.9rem;width:12rem;height:12rem;flex:none}
+
+.layouts{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.lay{display:flex;flex-direction:column;gap:.8rem;padding:1rem;text-align:left;border-radius:1rem;position:relative}
+.lay.on{background:var(--deep);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--text);font-weight:400}
+.lay .lt{font-size:1.2rem;font-weight:600}
+.lay .ld{font-size:.92rem;color:var(--muted);line-height:1.4}
+.lay .ck{position:absolute;right:1.4rem;top:1.4rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:var(--on-accent);display:none;align-items:center;justify-content:center;font-size:1rem;font-weight:700;z-index:2}
+.lay.on .ck{display:flex}
+.pv{aspect-ratio:16/9;border-radius:.6rem;overflow:hidden;position:relative;background:#0b1016;border:1px solid var(--line)}
+.pv-b{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.8fr 1.3fr;gap:5%;padding:5%}
+.pv-b i{background:#1d2632;border-radius:.3rem}
+.pv-b i:first-child{background:#2a3442}
+.pv-r{background:radial-gradient(circle at 70% 35%,#e2a35a 0,#a85a3c 22%,#3d2a3a 48%,#162232 80%)}
+.pv-r i{position:absolute;background:rgba(255,255,255,.9);border-radius:.2rem;height:7%}
+.pv-m{background:#0b1016;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8edf3;font-weight:200;font-size:2.4rem;letter-spacing:-.02em}
+.pv-m small{font-size:.6rem;color:#8996a7;font-weight:400;letter-spacing:0}
+.pv-m i{position:absolute;left:6%;right:6%;bottom:7%;height:11%;display:flex;gap:4%}
+.pv-m i:before,.pv-m i:after{content:"";flex:1;background:#1d2632;border-radius:.25rem}
+.pv-m i:after{flex:2.4}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.tg{display:flex;align-items:center;gap:.8rem;text-align:left;padding:1rem 1.1rem}
+.tg .box{width:1.5rem;height:1.5rem;border-radius:.4rem;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700}
+.tg.on{background:var(--deep);border-color:var(--accent);color:var(--text);font-weight:500}
+.tg.on .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sw{display:inline-flex;align-items:center;gap:.6rem}
+.sw .dot{width:1.4rem;height:1.4rem;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
+.sw .dot.duo{background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+
+.phone{display:flex;gap:1.8rem;align-items:center}
+.qr{background:#fff;padding:.7rem;border-radius:.9rem;width:13rem;height:13rem;flex:none}
 .qr svg{width:100%;height:100%;display:block}
-.phone-t{font-size:1.45rem;font-weight:500;margin-bottom:.4rem}
-.mono{font-family:"Roboto Mono",monospace;font-size:.85rem;margin-top:.5rem}
+.phone-t{font-size:1.5rem;font-weight:500;margin-bottom:.5rem}
+.mono{font-family:"Roboto Mono",monospace;font-size:.85rem;margin-top:.6rem;color:var(--muted)}
 .ph-qr{display:flex;gap:1.2rem;align-items:center;margin-top:.6rem;text-align:left}
 .ph-qr .qr{width:8rem;height:8rem;padding:.45rem}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.8rem 1.4rem;border-radius:2rem;font-size:1.1rem;font-weight:500;z-index:20;opacity:0;transition:opacity .4s}
 .toast.show{opacity:1}
 </style>
 </head>
-<body>
-<main class="grid" id="grid">
-  <section class="card" id="clock">
-    <div class="greet" id="greet">Olá</div>
-    <div>
-      <div class="time num" id="time">--:--</div>
-      <div class="date" id="date"></div>
-    </div>
-    <div class="hint"><kbd>OK</kbd> configurar · <kbd>◀ ▶</kbd> esportes · <kbd>▲ ▼</kbd> notícias</div>
-  </section>
+<body class="lay-blocos bg-solido">
+<div id="bg">
+  <div class="ph-layer" data-ph="0"></div>
+  <div class="ph-layer" data-ph="1"></div>
+  <div class="scrim"></div>
+</div>
 
-  <section class="card" id="weather">
-    <h2><span id="wTitle">Tempo</span><span id="wUpd"></span></h2>
-    <div class="body" id="wBody"><div class="empty">Carregando previsão…</div></div>
-  </section>
-
-  <section class="card" id="fxCard">
-    <h2><span>Câmbio</span><span id="fxUpd"></span></h2>
-    <div class="body" id="fxBody"><div class="empty">Carregando cotações…</div></div>
-  </section>
-
-  <section class="card" id="photos">
-    <div class="ph-layer" id="ph0"></div>
-    <div class="ph-layer" id="ph1"></div>
-    <div class="empty" id="phEmpty">
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 46l14-12 10 8 10-10 14 12"/></svg>
-      <div>Nenhuma foto ainda</div>
-      <div class="note" id="phHow"></div>
-    </div>
-  </section>
-
-  <section class="card" id="sports">
-    <h2><span id="sTitle">Esportes</span><span id="sDots" class="dots"></span></h2>
-    <div class="body" id="sBody"><div class="empty">Carregando…</div></div>
-  </section>
-
-  <section class="card" id="news">
-    <h2><span id="nTitle">Notícias</span><span id="nDots" class="dots"></span></h2>
-    <div class="body" id="nBody"><div class="empty">Carregando notícias…</div></div>
-  </section>
+<!-- Layout 1: Blocos -->
+<main class="view" id="vBlocos">
+  <div class="brow" id="rowTop">
+    <section class="card" id="clock" data-w="clock">
+      <div class="greet js-greet">Olá</div>
+      <div>
+        <div class="time num js-time" data-sec="1">--:--</div>
+        <div class="date js-date"></div>
+      </div>
+      <div class="hint"><kbd>OK</kbd> configurar · <kbd>◀ ▶</kbd> esportes · <kbd>▲ ▼</kbd> notícias</div>
+    </section>
+    <section class="card" id="weather" data-w="weather">
+      <h2><span id="wTitle">Tempo</span><span id="wUpd"></span></h2>
+      <div class="body" id="wBody"><div class="empty">Carregando previsão…</div></div>
+    </section>
+    <section class="card" id="fxCard" data-w="fx">
+      <h2><span>Câmbio</span><span id="fxUpd"></span></h2>
+      <div class="body" id="fxBody"><div class="empty">Carregando cotações…</div></div>
+    </section>
+  </div>
+  <div class="brow" id="rowBot">
+    <section class="card" id="photos" data-w="photos">
+      <div class="ph-layer" data-ph="0"></div>
+      <div class="ph-layer" data-ph="1"></div>
+      <div class="empty ph-empty js-phempty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 46l14-12 10 8 10-10 14 12"/></svg>
+        <div>Nenhuma foto ainda</div>
+        <div class="note js-phhow"></div>
+      </div>
+    </section>
+    <section class="card" id="sports" data-w="sports">
+      <h2><span>Esportes</span><span id="sDots" class="dots"></span></h2>
+      <div class="body" id="sBody"><div class="empty">Carregando…</div></div>
+    </section>
+    <section class="card" id="news" data-w="news">
+      <h2><span id="nTitle">Notícias</span><span id="nDots" class="dots"></span></h2>
+      <div class="body" id="nBody"><div class="empty">Carregando notícias…</div></div>
+    </section>
+  </div>
+  <div class="allhidden hidden" id="allHidden">Nenhum bloco escolhido. Aperte OK para escolher o que aparece na tela.</div>
 </main>
+
+<!-- Layout 2: Porta-retratos -->
+<main class="view" id="vRetrato">
+  <div class="r-top">
+    <div data-w="clock"><div class="r-time num js-time">--:--</div><div class="r-date js-date"></div></div>
+    <div class="js-wmini" data-w="weather"></div>
+  </div>
+  <div class="r-empty js-phempty">
+    <div>Suas fotos aparecem aqui em tela cheia.</div>
+    <div class="note js-phhow" style="color:rgba(255,255,255,.85)"></div>
+  </div>
+  <div class="r-bottom">
+    <div class="r-news" data-w="news"><div class="nlabel js-nlabel"></div><div class="nhead js-nmini"></div></div>
+    <div class="r-side">
+      <div class="chip js-smini" data-w="sports"></div>
+      <div class="chip js-fxmini" data-w="fx"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Layout 3: Minimalista -->
+<main class="view" id="vMinimal">
+  <div class="m-center">
+    <div class="m-greet js-greet" data-w="clock"></div>
+    <div class="m-time num js-time" data-w="clock">--:--</div>
+    <div class="m-date js-date" data-w="clock"></div>
+    <div class="m-weather js-wmini" data-w="weather"></div>
+  </div>
+  <div class="m-bar">
+    <div class="chip js-fxmini" data-w="fx"></div>
+    <div class="chip js-smini" data-w="sports"></div>
+    <div class="chip m-news" data-w="news"><div class="nlabel js-nlabel"></div><div class="nhead js-nmini"></div></div>
+  </div>
+</main>
+
+<div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
+<div class="toast" id="toast"></div>
 
 <div class="overlay hidden" id="settings">
   <div class="panel">
-    <h1 id="setTitle">Configurações</h1>
-    <div class="lead" id="setLead">Use as setas do controle para navegar e OK para escolher. Voltar fecha.</div>
+    <div class="p-head">
+      <div><h1 id="setTitle">Configurações</h1><div class="lead" id="setLead"></div></div>
+      <div class="steps" id="steps"></div>
+    </div>
+    <div class="p-body">
+      <nav class="sidenav" id="side"></nav>
+      <div class="panes" id="panes">
 
-    <section id="phoneSec" class="hidden">
-      <div class="phone">
-        <div class="qr" id="qrBox"></div>
-        <div>
-          <label>Configure pelo celular</label>
-          <div class="phone-t">Aponte a câmera do celular para o código</div>
-          <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você escolhe cidade, times e notícias, cola o link do Google Drive e envia fotos da galeria.</div>
-          <div class="note mono" id="phoneUrl"></div>
-        </div>
+        <section class="pane" data-pane="celular">
+          <h3>Configure pelo celular</h3>
+          <div class="desc">É o jeito mais fácil: tudo o que você muda no celular aparece aqui na hora.</div>
+          <div class="phone" id="phoneBox">
+            <div class="qr" id="qrBox"></div>
+            <div>
+              <div class="phone-t">Aponte a câmera do celular para o código</div>
+              <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você escolhe o layout, as cores, os times e as notícias, e envia fotos da galeria.</div>
+              <div class="mono" id="phoneUrl"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="layout">
+          <h3>Layout</h3>
+          <div class="desc">Como as informações ficam organizadas na tela.</div>
+          <div class="layouts" id="layoutCards"></div>
+        </section>
+
+        <section class="pane" data-pane="mostrar">
+          <h3>O que aparece na tela</h3>
+          <div class="desc">Ligue só o que você quer ver. Dá para mudar quando quiser.</div>
+          <div class="toggles" id="showToggles"></div>
+          <div class="note" id="showNote" style="margin-top:1rem"></div>
+        </section>
+
+        <section class="pane" data-pane="cores">
+          <h3>Cores e fundo</h3>
+          <div class="desc">Escolha o tema, a cor de destaque e o que fica atrás das informações.</div>
+          <div class="group"><label>Tema</label><div class="chips" id="themeChips"></div></div>
+          <div class="group"><label>Cor de destaque</label><div class="chips" id="accentChips"></div></div>
+          <div class="group"><label>Fundo</label><div class="chips" id="bgChips"></div><div class="note" id="bgNote" style="margin-top:.7rem"></div></div>
+        </section>
+
+        <section class="pane" data-pane="local">
+          <h3>Cidade e esportes</h3>
+          <div class="desc">A cidade é usada na previsão do tempo.</div>
+          <div class="group">
+            <label>Cidade</label>
+            <div class="cur" id="cityCur"></div>
+            <div class="row"><input id="cityInput" data-f placeholder="Digite outra cidade"><button data-f id="citySearch">Buscar</button></div>
+            <div class="list" id="cityList"></div>
+          </div>
+          <div class="group">
+            <label>Times · futebol e basquete (NBA), até 5</label>
+            <div class="list mine" id="myTeams"></div>
+            <div class="row"><input id="teamInput" data-f placeholder="Ex.: Corinthians, Flamengo, Lakers"><button data-f id="teamSearch">Buscar</button></div>
+            <div class="list" id="teamList"></div>
+          </div>
+          <div class="group">
+            <label>Fórmula 1</label>
+            <div class="chips"><button data-f id="f1On">Acompanhar</button><button data-f id="f1Off">Não acompanhar</button></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="noticias">
+          <h3>Notícias</h3>
+          <div class="desc">Escolha uma ou mais fontes. As manchetes aparecem misturadas.</div>
+          <div class="chips" id="newsChips"></div>
+        </section>
+
+        <section class="pane" data-pane="fotos">
+          <h3>Fotos</h3>
+          <div class="note" id="phInfo"></div>
+          <div class="group" style="margin-top:1rem">
+            <label>Pasta do Google Drive (opcional)</label>
+            <div class="cur" id="driveCur"></div>
+            <div class="row"><input id="driveInput" data-f placeholder="Cole o link da pasta compartilhada"><button data-f id="driveSave">Salvar</button></div>
+            <div class="row" style="margin-top:.6rem"><input id="driveKeyInput" data-f placeholder="Chave da API do Google (opcional)"><button data-f id="driveKeySave">Salvar</button></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="tela">
+          <h3>Tela</h3>
+          <div class="group">
+            <label>Escurecer a tela à noite (23h às 6h)</label>
+            <div class="chips"><button data-f id="nightOn">Ligado</button><button data-f id="nightOff">Desligado</button></div>
+          </div>
+        </section>
+
       </div>
-    </section>
-
-    <section>
-      <label><span class="step">1</span>Sua cidade (previsão do tempo)</label>
-      <div class="cur" id="cityCur"></div>
-      <div class="row"><input id="cityInput" data-f placeholder="Digite outra cidade"><button data-f id="citySearch">Buscar</button></div>
-      <div class="list" id="cityList"></div>
-    </section>
-
-    <section>
-      <label><span class="step">2</span>Times que você acompanha · futebol e basquete (NBA)</label>
-      <div class="list mine" id="myTeams"></div>
-      <div class="row"><input id="teamInput" data-f placeholder="Ex.: Corinthians, Flamengo, Lakers"><button data-f id="teamSearch">Buscar</button></div>
-      <div class="list" id="teamList"></div>
-    </section>
-
-    <section>
-      <label><span class="step">3</span>Fórmula 1</label>
-      <div class="chips"><button data-f id="f1On">Acompanhar</button><button data-f id="f1Off">Não acompanhar</button></div>
-    </section>
-
-    <section>
-      <label>Fontes de notícias · escolha uma ou mais</label>
-      <div class="chips" id="newsChips"></div>
-    </section>
-
-    <section>
-      <label>Escurecer a tela à noite (23h às 6h)</label>
-      <div class="chips"><button data-f id="nightOn">Ligado</button><button data-f id="nightOff">Desligado</button></div>
-    </section>
-
-    <section>
-      <label>Fotos · pasta do Google Drive</label>
-      <div class="note" id="phInfo"></div>
-      <div class="cur" id="driveCur" style="margin-top:.8rem"></div>
-      <div class="row"><input id="driveInput" data-f placeholder="Cole o link da pasta compartilhada"><button data-f id="driveSave">Salvar</button></div>
-      <div class="row" style="margin-top:.6rem"><input id="driveKeyInput" data-f placeholder="Chave da API do Google (opcional)"><button data-f id="driveKeySave">Salvar</button></div>
-    </section>
-
-    <button data-f class="primary" id="closeBtn">Concluir</button>
+    </div>
+    <div class="p-foot">
+      <button data-f id="prevBtn">Voltar</button>
+      <div class="fh" id="footHint"></div>
+      <button data-f class="primary" id="nextBtn">Concluir</button>
+    </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
-<!-- Lista de fotos para usar no computador (opcional). No app do Fire Stick as fotos são lidas da pasta automaticamente. -->
 <script src="qrcode.js"></script>
 <script src="config.js"></script>
 <script src="fotos/lista.js"></script>
@@ -279,7 +481,9 @@ var NEWS = {
 var MAX_TEAMS = 5;
 var DEFAULTS = {
   city: { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 },
-  teams: [], f1: true, news: ["g1"], night: true, onboarded: false
+  teams: [], f1: true, news: ["g1"], night: true, onboarded: false,
+  layout: "blocos", theme: "grafite", accent: "ambar", bg: "solido",
+  show: { clock: true, weather: true, fx: true, photos: true, sports: true, news: true }
 };
 var CFG = window.PAINEL_CONFIG || {};
 DEFAULTS.driveFolder = CFG.driveFolder || ""; DEFAULTS.driveKey = CFG.driveKey || "";
@@ -344,10 +548,12 @@ function dots(n, on){ if (n < 2) return ""; var s = ""; for (var i = 0; i < n; i
 
 /* ---------- Relógio ---------- */
 function tickClock(){
-  var now = new Date(), h = now.getHours();
-  $("#time").innerHTML = hhmm(now) + "<small>" + pad(now.getSeconds()) + "</small>";
-  $("#date").textContent = cap(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(now));
-  $("#greet").textContent = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
+  var now = new Date(), h = now.getHours(), hm = hhmm(now);
+  [].forEach.call(document.querySelectorAll(".js-time"), function(el){
+    el.innerHTML = el.getAttribute("data-sec") ? hm + "<small>" + pad(now.getSeconds()) + "</small>" : hm;
+  });
+  setAll(".js-date", cap(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(now)));
+  setAll(".js-greet", h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite");
 }
 
 /* ---------- Ícones do tempo ---------- */
@@ -419,6 +625,7 @@ function renderWeather(d){
   }
   $("#wBody").innerHTML = html + "</div>";
   updatedLabel("#wUpd", d._at ? new Date(d._at) : null);
+  WX = d; renderWeatherMini();
 }
 
 /* ---------- Câmbio ---------- */
@@ -457,6 +664,7 @@ function renderFx(){
   });
   $("#fxBody").innerHTML = html;
   updatedLabel("#fxUpd", FX._at ? new Date(FX._at) : null);
+  renderFxMini();
 }
 
 /* ---------- Fotos (Google Drive, pasta do Fire Stick ou lista local) ---------- */
@@ -534,9 +742,9 @@ function loadPhotos(){
       PHOTO_SIG = sig; PHOTOS = shuffle(list.slice()); photoIdx = -1;
       if (cur){ var i = PHOTOS.indexOf(cur); if (i >= 0){ PHOTOS.splice(i, 1); PHOTOS.unshift(cur); photoIdx = 0; } }
     }
-    $("#phEmpty").classList.toggle("hidden", PHOTOS.length > 0);
+    bindAll(".js-phempty", function(el){ el.classList.toggle("hidden", PHOTOS.length > 0); });
     var pi = phoneInfo();
-    $("#phHow").innerHTML = pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Enviar fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp();
+    setAll(".js-phhow", pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Enviar fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp());
     renderPhotoInfo();
     if (changed && PHOTOS.length && photoIdx < 0) nextPhoto();
   });
@@ -553,14 +761,14 @@ function nextPhoto(){
     var src = urls[k], img = new Image();
     img.onload = function(){
       photoLayer = 1 - photoLayer;
-      var show = $("#ph" + photoLayer), hide = $("#ph" + (1 - photoLayer));
-      show.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
-      show.classList.add("show"); hide.classList.remove("show");
+      var url = 'url("' + src.replace(/"/g, '%22') + '")';
+      bindAll('[data-ph="' + photoLayer + '"]', function(el){ el.style.backgroundImage = url; el.classList.add("show"); });
+      bindAll('[data-ph="' + (1 - photoLayer) + '"]', function(el){ el.classList.remove("show"); });
     };
     img.onerror = function(){
       k++; if (k < urls.length) return attempt();
       var i = PHOTOS.indexOf(p); if (i >= 0){ PHOTOS.splice(i, 1); if (i <= photoIdx) photoIdx--; }
-      if (!PHOTOS.length){ $("#phEmpty").classList.remove("hidden"); return; }
+      if (!PHOTOS.length){ bindAll(".js-phempty", function(el){ el.classList.remove("hidden"); }); return; }
       setTimeout(nextPhoto, 300);
     };
     img.src = src;
@@ -750,12 +958,13 @@ function renderSports(){
   var sl = slides();
   if (!sl.length){
     $("#sBody").innerHTML = '<div class="empty">Nenhum time escolhido.<br>Aperte OK para escolher seus times e ligar a F1.</div>';
-    $("#sDots").innerHTML = ""; return;
+    $("#sDots").innerHTML = ""; renderSportsMini(); return;
   }
   if (sportIdx >= sl.length) sportIdx = 0;
   var cur = sl[sportIdx];
   $("#sBody").innerHTML = '<div class="s-slide">' + (cur.type === "f1" ? f1Slide() : teamSlide(cur.team)) + "</div>";
   $("#sDots").innerHTML = dots(sl.length, sportIdx);
+  renderSportsMini();
 }
 function stepSports(dir){
   var n = slides().length; if (n < 2) return;
@@ -813,7 +1022,7 @@ function loadNews(){
     });
     if (all.length){ NEWS_ITEMS = all.slice(0, 24); cacheSet(key, NEWS_ITEMS); }
     else NEWS_ITEMS = cacheGet(key) || [];
-    newsPage = 0; renderNews();
+    newsPage = 0; miniNews = 0; renderNews(); renderNewsMini();
   });
 }
 function renderNews(){
@@ -835,10 +1044,164 @@ function stepNews(dir){
 
 /* ---------- Noite e proteção de tela ---------- */
 function applyNight(){ var h = new Date().getHours(); document.body.classList.toggle("night", !!S.night && (h >= 23 || h < 6)); }
-function shiftGrid(){ var x = Math.round(Math.random() * 8 - 4), y = Math.round(Math.random() * 8 - 4); $("#grid").style.transform = "translate(" + x + "px," + y + "px)"; }
+function shiftGrid(){
+  var x = Math.round(Math.random() * 8 - 4), y = Math.round(Math.random() * 8 - 4);
+  bindAll(".view", function(v){ v.style.transform = "translate(" + x + "px," + y + "px)"; });
+}
 
-/* ---------- Configurações / boas-vindas ---------- */
+/* ---------- Aparência: temas, cores, fundo e layouts ---------- */
+var THEMES = {
+  grafite:  { name: "Grafite",    v: { bg: "#0a0e13", card: "#131a22", line: "#212b37", deep: "#0f151c", text: "#eef2f6", muted: "#8996a7", soft: "#b8c3d1", glass: "rgba(14,19,26,.72)" } },
+  preto:    { name: "Preto",      v: { bg: "#000000", card: "#0d0e10", line: "#1e2024", deep: "#08090a", text: "#f3f3f3", muted: "#8b8d93", soft: "#c3c5ca", glass: "rgba(8,8,10,.72)" } },
+  noite:    { name: "Azul-noite", v: { bg: "#0a1222", card: "#111c31", line: "#1e2b45", deep: "#0d1628", text: "#eef3ff", muted: "#8797b6", soft: "#b9c6df", glass: "rgba(12,20,36,.72)" } },
+  floresta: { name: "Floresta",   v: { bg: "#09130f", card: "#111f1a", line: "#1d3028", deep: "#0c1814", text: "#edf6f1", muted: "#84a094", soft: "#b6cec3", glass: "rgba(10,22,17,.72)" } },
+  vinho:    { name: "Vinho",      v: { bg: "#14090d", card: "#211219", line: "#351f29", deep: "#190d12", text: "#f8eef2", muted: "#a88c97", soft: "#d6bdc7", glass: "rgba(26,12,18,.72)" } },
+  claro:    { name: "Claro",      light: true, v: { bg: "#eceff3", card: "#ffffff", line: "#dbe0e7", deep: "#f4f6f9", text: "#121821", muted: "#647184", soft: "#364254", glass: "rgba(255,255,255,.84)" } }
+};
+var ACCENTS = {
+  ambar: { name: "Âmbar", c: "#f5b544", dark: "#a86f00" },
+  azul:  { name: "Azul",  c: "#5aa9ff", dark: "#1c64c4" },
+  verde: { name: "Verde", c: "#43c98a", dark: "#12804d" },
+  rosa:  { name: "Rosa",  c: "#ff7aa8", dark: "#c42c62" },
+  roxo:  { name: "Roxo",  c: "#a98bff", dark: "#6440d0" },
+  coral: { name: "Coral", c: "#ff8a5c", dark: "#c4501f" }
+};
+var LAYOUTS = {
+  blocos:  { name: "Blocos",         desc: "Tudo organizado em quadros: tempo, câmbio, fotos, esportes e notícias." },
+  retrato: { name: "Porta-retratos", desc: "Suas fotos em tela cheia, com hora, tempo, notícias e jogos discretos por cima." },
+  minimal: { name: "Minimalista",    desc: "Relógio grande no centro e as informações numa linha, sem distrações." }
+};
+var BGS = { solido: "Cor sólida", gradiente: "Gradiente", fotos: "Fotos" };
+var WIDGETS = [
+  ["clock", "Relógio e data"], ["weather", "Previsão do tempo"], ["fx", "Dólar e euro"],
+  ["photos", "Fotos"], ["sports", "Esportes"], ["news", "Notícias"]
+];
+
+function hexMix(a, b, t){
+  function p(h){ h = h.replace("#", ""); return [0, 2, 4].map(function(i){ return parseInt(h.substr(i, 2), 16); }); }
+  var x = p(a), y = p(b);
+  return "#" + x.map(function(v, i){ var c = Math.round(v * t + y[i] * (1 - t)); return (c < 16 ? "0" : "") + c.toString(16); }).join("");
+}
+function cleanLook(){
+  if (!LAYOUTS[S.layout]) S.layout = "blocos";
+  if (!THEMES[S.theme]) S.theme = "grafite";
+  if (!ACCENTS[S.accent]) S.accent = "ambar";
+  if (!BGS[S.bg]) S.bg = "solido";
+  S.show = Object.assign({}, DEFAULTS.show, S.show || {});
+}
+function shown(w){
+  if (w === "photos"){
+    if (S.layout === "retrato") return true;
+    if (S.layout === "minimal") return false;
+    return !!S.show.photos && S.bg !== "fotos";
+  }
+  return !!S.show[w];
+}
+function applyLook(){
+  cleanLook();
+  var th = THEMES[S.theme], ac = ACCENTS[S.accent], st = document.documentElement.style, b = document.body;
+  Object.keys(th.v).forEach(function(k){ st.setProperty("--" + k, th.v[k]); });
+  st.setProperty("--accent", th.light ? ac.dark : ac.c);
+  st.setProperty("--on-accent", th.light ? "#ffffff" : "#14110a");
+  ["blocos", "retrato", "minimal"].forEach(function(l){ b.classList.toggle("lay-" + l, S.layout === l); });
+  ["solido", "gradiente", "fotos"].forEach(function(g){ b.classList.toggle("bg-" + g, S.layout !== "retrato" && S.bg === g); });
+  b.classList.toggle("light", !!th.light);
+  var bg = $("#bg");
+  if (S.layout !== "retrato" && S.bg === "gradiente"){
+    bg.style.background = "radial-gradient(120% 90% at 12% 8%, " + hexMix(ac.c, th.v.bg, th.light ? .16 : .2) + " 0%, " + th.v.bg + " 55%), " +
+      "radial-gradient(90% 80% at 95% 100%, " + hexMix(ac.c, th.v.bg, th.light ? .08 : .1) + " 0%, " + th.v.bg + " 60%)";
+    bg.style.backgroundBlendMode = "normal";
+  } else bg.style.background = S.layout === "retrato" ? "radial-gradient(120% 100% at 30% 20%, " + hexMix(ac.c, "#10151c", .25) + ", #0a0d12 70%)" : "";
+
+  [].forEach.call(document.querySelectorAll("[data-w]"), function(el){ el.classList.toggle("hidden", !shown(el.getAttribute("data-w"))); });
+  ["rowTop", "rowBot"].forEach(function(id){
+    var row = $("#" + id), any = [].some.call(row.children, function(c){ return !c.classList.contains("hidden"); });
+    row.classList.toggle("hidden", !any);
+  });
+  var top = !$("#rowTop").classList.contains("hidden"), bot = !$("#rowBot").classList.contains("hidden");
+  $("#rowTop").classList.toggle("solo", top && !bot); $("#rowBot").classList.toggle("solo", bot && !top);
+  $("#allHidden").classList.toggle("hidden", top || bot);
+  renderMinis();
+}
+
+/* Versões compactas usadas no porta-retratos e no minimalista */
+var WX = null, miniNews = 0;
+function renderMinis(){ renderWeatherMini(); renderFxMini(); renderSportsMini(); renderNewsMini(); }
+function setAll(sel, html){ [].forEach.call(document.querySelectorAll(sel), function(el){ el.innerHTML = html; }); }
+function renderWeatherMini(){
+  if (!WX){ setAll(".js-wmini", ""); return; }
+  var c = WX.current, dl = WX.daily;
+  setAll(".js-wmini", '<div class="wm">' + icon(c.weather_code, c.is_day) + '<div class="wt num">' + Math.round(c.temperature_2m) + '°</div>' +
+    '<div class="wx"><b>' + (DESC[c.weather_code] || "") + '</b><small class="num">' + esc(S.city.name) + " · " + Math.round(dl.temperature_2m_max[0]) + "° / " + Math.round(dl.temperature_2m_min[0]) + "°" +
+    (dl.precipitation_probability_max[0] ? " · ☂ " + dl.precipitation_probability_max[0] + "%" : "") + '</small></div></div>');
+}
+function renderFxMini(){
+  if (!FX){ setAll(".js-fxmini", ""); return; }
+  var html = '<div class="fm">';
+  [["US$", FX.USDBRL], ["€", FX.EURBRL]].forEach(function(r){
+    var q = r[1]; if (!q) return;
+    var pct = +q.pctChange, cls = pct > 0.005 ? "up" : pct < -0.005 ? "down" : "flat";
+    html += '<span class="num"><b>' + r[0] + '</b>' + fmtBRL.format(+q.bid) + '<i class="' + cls + '">' + (cls === "up" ? "▲" : cls === "down" ? "▼" : "•") + fmtPct.format(Math.abs(pct)) + "%</i></span>";
+  });
+  setAll(".js-fxmini", html + "</div>");
+}
+function teamState(team){
+  var pack = TEAMDATA[team.id], now = Date.now();
+  if (!pack) return null;
+  var evs = pack.events.map(function(e){ return { e: e, d: new Date(e.date) }; }).filter(function(x){ return !isNaN(x.d); });
+  var live = evs.filter(function(x){ return x.e.state === "in"; })[0];
+  var next = live || evs.filter(function(x){ return x.e.state === "pre" && x.d.getTime() > now - 3 * 3600e3; }).sort(function(a, b){ return a.d - b.d; })[0];
+  var past = evs.filter(function(x){ return x.e.state === "post" && x.e.home.score != null && x.e.away.score != null; }).sort(function(a, b){ return b.d - a.d; });
+  return { live: live, next: next, last: past[0] };
+}
+function renderSportsMini(){
+  var sl = slides();
+  if (!sl.length){ setAll(".js-smini", '<div class="smi"><div class="sx"><small>Escolha seus times nas configurações</small></div></div>'); return; }
+  var cur = sl[Math.min(sportIdx, sl.length - 1)], html = "";
+  if (cur.type === "f1"){
+    var nx = F1D && F1D.next;
+    if (nx){
+      var rd = new Date(nx.date + "T" + (nx.time || "12:00:00Z"));
+      html = '<div class="badge ph f1">F1</div><div class="sx"><b>' + esc(gpNameFix(nx.raceName)) + '</b><small><em>' + whenLabel(rd) + '</em></small></div>';
+    } else {
+      var ch = F1D && F1D.standings && F1D.standings.DriverStandings && F1D.standings.DriverStandings[0];
+      html = '<div class="badge ph f1">F1</div><div class="sx"><b>Fórmula 1</b><small>' + (ch ? "Líder: " + esc(shortDriver(ch.Driver)) + " · " + esc(ch.points) + " pts" : "Carregando…") + '</small></div>';
+    }
+  } else {
+    var t = cur.team, s = teamState(t);
+    var head = badgeImg(t.logo, t.name, "sm");
+    if (!s) html = head + '<div class="sx"><b>' + esc(t.name) + '</b><small>Carregando jogos…</small></div>';
+    else if (s.next){
+      var e = s.next.e;
+      var mid = s.live ? " " + esc(e.home.score || "0") + " x " + esc(e.away.score || "0") + " " : " x ";
+      html = head + '<div class="sx"><b>' + esc(e.home.name) + mid + esc(e.away.name) + '</b><small><em>' + (s.live ? "Ao vivo" : whenLabel(s.next.d)) + '</em> · ' + esc(e.league) + '</small></div>';
+    } else if (s.last){
+      var l = s.last.e;
+      html = head + '<div class="sx"><b>' + esc(l.home.name) + " " + esc(l.home.score) + " x " + esc(l.away.score) + " " + esc(l.away.name) + '</b><small>Último jogo · ' + ddmm(s.last.d) + '</small></div>';
+    } else html = head + '<div class="sx"><b>' + esc(t.name) + '</b><small>Nenhum jogo agendado</small></div>';
+  }
+  setAll(".js-smini", '<div class="smi">' + html + "</div>");
+}
+function renderNewsMini(){
+  if (!NEWS_ITEMS.length){ setAll(".js-nlabel", "Notícias"); setAll(".js-nmini", ""); return; }
+  if (miniNews >= NEWS_ITEMS.length) miniNews = 0;
+  var n = NEWS_ITEMS[miniNews];
+  setAll(".js-nlabel", esc(n.src || "Notícias") + " · " + ago(parseDate(n.date)));
+  [].forEach.call(document.querySelectorAll(".js-nmini"), function(el){
+    el.textContent = n.title; el.classList.remove("nhead"); void el.offsetWidth; el.classList.add("nhead");
+  });
+}
+function stepMiniNews(){ if (NEWS_ITEMS.length){ miniNews = (miniNews + 1) % NEWS_ITEMS.length; renderNewsMini(); } }
+var hintTimer = null;
+function flashHint(){ var h = $("#kHint"); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
+
+/* ---------- Configurações (menu lateral) e primeira abertura (assistente) ---------- */
 var settingsEl = $("#settings");
+var TABS = [
+  ["celular", "Celular"], ["layout", "Layout"], ["mostrar", "O que mostrar"], ["cores", "Cores e fundo"],
+  ["local", "Cidade e esportes"], ["noticias", "Notícias"], ["fotos", "Fotos"], ["tela", "Tela"]
+];
+var WIZ = [], wizStep = 0, curTab = "layout", wizard = false;
 function isOpen(){ return !settingsEl.classList.contains("hidden"); }
 function bindAll(sel, fn){ [].forEach.call(document.querySelectorAll(sel), fn); }
 var PHONE = null;
@@ -849,64 +1212,171 @@ function phoneInfo(){
 function qrSvg(text){
   try { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ return ""; }
 }
-function renderPhone(){
-  PHONE = phoneInfo();
-  $("#phoneSec").classList.toggle("hidden", !PHONE);
-  if (PHONE){ $("#qrBox").innerHTML = qrSvg(PHONE.url); $("#phoneUrl").textContent = PHONE.url; }
-}
-function renderSettings(){
-  var first = !S.onboarded;
-  renderPhone();
-  $("#setTitle").textContent = first ? "Bem-vindo ao Painel da Casa" : "Configurações";
-  $("#setLead").textContent = first
-    ? (PHONE ? "O jeito mais fácil é pelo celular: leia o código abaixo. Se preferir, dá para configurar aqui mesmo com o controle." : "Escolha sua cidade e os times que quer acompanhar. Dá para mudar tudo depois apertando OK no controle.")
-    : "Use as setas do controle para navegar e OK para escolher. Voltar fecha.";
-  $("#closeBtn").textContent = first ? "Começar" : "Concluir";
-  $("#cityCur").textContent = S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "");
+function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE; }); }
 
+function showPane(id){
+  curTab = id;
+  bindAll("#panes .pane", function(p){ p.classList.toggle("active", p.getAttribute("data-pane") === id); });
+  bindAll("#side button", function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === id); });
+  $("#panes").scrollTop = 0;
+}
+function renderChrome(){
+  $("#side").innerHTML = tabsAvailable().map(function(t){
+    return '<button data-f data-tab="' + t[0] + '"><i></i>' + t[1] + '</button>';
+  }).join("");
+  bindAll("#side button", function(b){
+    b.onfocus = function(){ showPane(b.getAttribute("data-tab")); };
+    b.onclick = function(){ showPane(b.getAttribute("data-tab")); focusFirstInPane(); };
+  });
+  document.body.classList.toggle("wizard", wizard);
+  if (wizard){
+    var id = WIZ[wizStep];
+    $("#setTitle").textContent = wizStep === 0 ? "Bem-vindo ao Painel da Casa" : ({ layout: "Escolha o layout", mostrar: "O que aparece na tela", cores: "Cores e fundo", local: "Cidade e esportes" }[id] || "Configurar");
+    $("#setLead").textContent = id === "celular" ? "Configure pelo celular ou siga os passos aqui com o controle." : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
+    var names = { celular: "Celular", layout: "Layout", mostrar: "Conteúdo", cores: "Cores", local: "Cidade e times" };
+    $("#steps").innerHTML = WIZ.map(function(s, i){
+      return (i ? "<b></b>" : "") + '<span class="' + (i === wizStep ? "on" : i < wizStep ? "done" : "") + '"><i>' + (i < wizStep ? "✓" : i + 1) + "</i>" + names[s] + "</span>";
+    }).join("");
+    $("#prevBtn").classList.toggle("hidden", wizStep === 0);
+    $("#prevBtn").textContent = "Voltar";
+    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? "Configurar pela TV" : "Próximo");
+    $("#footHint").innerHTML = id === "celular" ? "Ou leia o código com o celular: a TV atualiza sozinha." : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> passo anterior";
+    showPane(id);
+  } else {
+    $("#setTitle").textContent = "Configurações";
+    $("#setLead").textContent = "Escolha um assunto no menu ao lado.";
+    $("#steps").innerHTML = "";
+    $("#prevBtn").classList.add("hidden");
+    $("#nextBtn").textContent = "Concluir";
+    $("#footHint").innerHTML = "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> menu / fechar";
+    showPane(curTab);
+  }
+}
+
+function renderPanes(){
+  /* Celular */
+  if (PHONE){ $("#qrBox").innerHTML = qrSvg(PHONE.url); $("#phoneUrl").textContent = PHONE.url; }
+
+  /* Layout */
+  var pv = {
+    blocos: '<div class="pv pv-b"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+    retrato: '<div class="pv pv-r"><i style="left:6%;top:9%;width:26%;height:13%"></i><i style="left:6%;top:26%;width:18%"></i><i style="right:6%;top:9%;width:16%"></i><i style="left:6%;bottom:9%;width:46%"></i><i style="right:6%;bottom:9%;width:20%"></i></div>',
+    minimal: '<div class="pv pv-m">21:45<small>quinta-feira, 3 de dezembro</small><i></i></div>'
+  };
+  $("#layoutCards").innerHTML = Object.keys(LAYOUTS).map(function(k){
+    return '<button data-f class="lay' + (S.layout === k ? " on" : "") + '" data-lay="' + k + '"><span class="ck">✓</span>' + pv[k] +
+      '<span class="lt">' + LAYOUTS[k].name + '</span><span class="ld">' + LAYOUTS[k].desc + "</span></button>";
+  }).join("");
+  bindAll("#layoutCards [data-lay]", function(b){
+    b.onclick = function(){ S.layout = b.getAttribute("data-lay"); commit(); focusSel('[data-lay="' + S.layout + '"]'); };
+  });
+
+  /* O que mostrar */
+  $("#showToggles").innerHTML = WIDGETS.map(function(w){
+    var on = !!S.show[w[0]];
+    return '<button data-f class="tg' + (on ? " on" : "") + '" data-show="' + w[0] + '"><span class="box">' + (on ? "✓" : "") + "</span>" + w[1] + "</button>";
+  }).join("");
+  bindAll("#showToggles [data-show]", function(b){
+    b.onclick = function(){ var k = b.getAttribute("data-show"); S.show[k] = !S.show[k]; commit(); focusSel('[data-show="' + k + '"]'); };
+  });
+  $("#showNote").textContent = S.layout === "retrato" ? "No porta-retratos as fotos sempre ficam no fundo da tela."
+    : S.layout === "minimal" ? "No minimalista as fotos aparecem só se o fundo for “Fotos” (em Cores e fundo)."
+    : S.bg === "fotos" ? "Com o fundo “Fotos”, elas ficam atrás dos blocos em vez de num quadro próprio." : "";
+
+  /* Cores e fundo */
+  $("#themeChips").innerHTML = Object.keys(THEMES).map(function(k){
+    var v = THEMES[k].v;
+    return '<button data-f class="sw' + (S.theme === k ? " on" : "") + '" data-theme="' + k + '"><span class="dot duo" style="--a:' + v.bg + ";--b:" + v.card + '"></span>' + THEMES[k].name + "</button>";
+  }).join("");
+  bindAll("#themeChips [data-theme]", function(b){ b.onclick = function(){ S.theme = b.getAttribute("data-theme"); commit(); focusSel('[data-theme="' + S.theme + '"]'); }; });
+  $("#accentChips").innerHTML = Object.keys(ACCENTS).map(function(k){
+    return '<button data-f class="sw' + (S.accent === k ? " on" : "") + '" data-accent="' + k + '"><span class="dot" style="background:' + ACCENTS[k].c + '"></span>' + ACCENTS[k].name + "</button>";
+  }).join("");
+  bindAll("#accentChips [data-accent]", function(b){ b.onclick = function(){ S.accent = b.getAttribute("data-accent"); commit(); focusSel('[data-accent="' + S.accent + '"]'); }; });
+  $("#bgChips").innerHTML = Object.keys(BGS).map(function(k){
+    return '<button data-f class="' + (S.bg === k ? "on" : "") + '" data-bgk="' + k + '">' + BGS[k] + "</button>";
+  }).join("");
+  bindAll("#bgChips [data-bgk]", function(b){ b.onclick = function(){ S.bg = b.getAttribute("data-bgk"); commit(); focusSel('[data-bgk="' + S.bg + '"]'); }; });
+  $("#bgNote").textContent = S.layout === "retrato" ? "No porta-retratos o fundo é sempre a foto." : S.bg === "fotos" ? "As fotos ficam escurecidas atrás das informações." : "";
+
+  /* Cidade e esportes */
+  $("#cityCur").textContent = S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "");
   $("#myTeams").innerHTML = S.teams.length ? S.teams.map(function(t, i){
     return '<button data-f data-rm="' + i + '">' + badgeImg(t.logo, t.name, "xs") + esc(t.name) + ' <span class="muted">' + (SPORT_PT[t.sport] || "") + " · " + esc(leagueName(t.league)) + '</span><span class="x">✕ remover</span></button>';
-  }).join("") : '<div class="note">Nenhum time ainda. Busque abaixo (até ' + MAX_TEAMS + ').</div>';
+  }).join("") : '<div class="note">Nenhum time ainda. Busque abaixo.</div>';
   bindAll("#myTeams [data-rm]", function(b){
     b.onclick = function(){
       var t = S.teams.splice(+b.getAttribute("data-rm"), 1)[0];
       if (t) delete TEAMDATA[t.id];
-      saveSettings(); renderSettings(); renderSports(); $("#teamInput").focus();
+      saveSettings(); renderPanes(); renderSports(); $("#teamInput").focus();
     };
   });
-
-  var did = driveFolderId(S.driveFolder);
-  $("#driveCur").innerHTML = did ? "Pasta: <span class=\"muted\">" + esc(did.slice(0, 8)) + "…" + esc(did.slice(-4)) + "</span>" + (S.driveKey ? ' · <span class="muted">com chave</span>' : "") : "Nenhuma pasta configurada";
-  renderPhotoInfo();
   $("#f1On").className = S.f1 ? "on" : ""; $("#f1Off").className = S.f1 ? "" : "on";
-  $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
+
+  /* Notícias */
   $("#newsChips").innerHTML = Object.keys(NEWS).map(function(k){
     var on = S.news.indexOf(k) >= 0;
-    return '<button data-f data-news="' + k + '" class="' + (on ? "on" : "") + '">' + (on ? "✓ " : "") + esc(NEWS[k].name) + '</button>';
+    return '<button data-f data-news="' + k + '" class="' + (on ? "on" : "") + '">' + (on ? "✓ " : "") + esc(NEWS[k].name) + "</button>";
   }).join("");
-  bindAll("#newsChips button", function(b){
+  bindAll("#newsChips [data-news]", function(b){
     b.onclick = function(){
       var k = b.getAttribute("data-news"), i = S.news.indexOf(k);
       if (i >= 0){ if (S.news.length > 1) S.news.splice(i, 1); } else S.news.push(k);
-      saveSettings(); renderSettings(); focusSel('[data-news="' + k + '"]'); loadNews();
+      saveSettings(); renderPanes(); focusSel('[data-news="' + k + '"]'); loadNews();
     };
   });
+
+  /* Fotos */
+  var did = driveFolderId(S.driveFolder);
+  $("#driveCur").innerHTML = did ? "Pasta: <span class=\"muted\">" + esc(did.slice(0, 8)) + "…" + esc(did.slice(-4)) + "</span>" + (S.driveKey ? ' · <span class="muted">com chave</span>' : "") : "Nenhuma pasta configurada";
+  renderPhotoInfo();
+
+  /* Tela */
+  $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
 }
+function renderSettings(){ PHONE = phoneInfo(); renderPanes(); renderChrome(); }
+/* Aplica na hora o que mudou na aparência, salva e redesenha as opções */
+function commit(){ saveSettings(); applyLook(); renderPanes(); }
+
 function focusSel(sel){ var el = settingsEl.querySelector(sel); if (el) el.focus(); }
-function openSettings(){ renderSettings(); settingsEl.classList.remove("hidden"); settingsEl.querySelector(".panel").scrollTop = 0; $("#cityInput").focus(); }
+function paneEls(){ var p = $("#panes .pane.active"); return p ? [].filter.call(p.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null; }) : []; }
+function focusFirstInPane(){ var f = paneEls(); (f[0] || $("#nextBtn")).focus(); }
+
+function openSettings(tab){
+  PHONE = phoneInfo();
+  wizard = !S.onboarded;
+  if (wizard){ WIZ = (PHONE ? ["celular"] : []).concat(["layout", "mostrar", "cores", "local"]); wizStep = 0; }
+  else curTab = tab || (PHONE ? "celular" : "layout");
+  renderSettings();
+  settingsEl.classList.remove("hidden");
+  if (wizard) focusFirstInPane();
+  else { var b = settingsEl.querySelector('#side [data-tab="' + curTab + '"]'); if (b) b.focus(); }
+}
 function closeSettings(){
   if (!S.onboarded){ S.onboarded = true; saveSettings(); }
+  wizard = false; document.body.classList.remove("wizard");
   settingsEl.classList.add("hidden"); $("#cityList").innerHTML = ""; $("#teamList").innerHTML = "";
   if (document.activeElement) document.activeElement.blur();
+  flashHint();
 }
+function wizGo(d){
+  var n = wizStep + d;
+  if (n < 0) return;
+  if (n >= WIZ.length){ closeSettings(); toast("Pronto! Aperte OK quando quiser mudar algo."); return; }
+  wizStep = n; renderChrome(); focusFirstInPane();
+}
+$("#nextBtn").onclick = function(){ if (wizard) wizGo(1); else closeSettings(); };
+$("#prevBtn").onclick = function(){ wizGo(-1); };
+
 function toast(msg){
   var t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
 }
+var REMOTE_KEYS = ["city", "teams", "f1", "news", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
 window.painelRemote = function(json){
   var o; try { o = JSON.parse(json); } catch(e){ return; }
   var before = { city: JSON.stringify(S.city), teams: JSON.stringify(S.teams), news: JSON.stringify(S.news), drive: S.driveFolder + "|" + S.driveKey, f1: S.f1 };
-  ["city", "teams", "f1", "news", "night", "driveFolder", "driveKey"].forEach(function(k){ if (o[k] !== undefined) S[k] = o[k]; });
+  REMOTE_KEYS.forEach(function(k){ if (o[k] !== undefined) S[k] = o[k]; });
   if (!Array.isArray(S.news) || !S.news.length) S.news = ["g1"];
   if (!Array.isArray(S.teams)) S.teams = [];
   S.onboarded = true; saveSettings();
@@ -914,7 +1384,7 @@ window.painelRemote = function(json){
   if (JSON.stringify(S.news) !== before.news) loadNews();
   if (JSON.stringify(S.teams) !== before.teams){ sportIdx = 0; S.teams.forEach(function(t){ if (!TEAMDATA[t.id]) loadTeam(t); }); }
   if (S.f1 && !before.f1) loadF1();
-  renderSports(); applyNight();
+  applyLook(); renderSports(); applyNight();
   if (S.driveFolder + "|" + S.driveKey !== before.drive) loadPhotos();
   if (isOpen()) closeSettings();
   toast("Configurações atualizadas pelo celular");
@@ -922,7 +1392,13 @@ window.painelRemote = function(json){
 window.painelPhotosChanged = function(){ loadPhotos(); toast("Fotos atualizadas"); };
 window.painelMenu = function(){ if (isOpen()) closeSettings(); else openSettings(); };
 window.painelResume = function(){ loadWeather(); loadFx(); loadNews(); loadAllSports(); loadPhotos(); };
-window.painelBack = function(){ if (isOpen()){ closeSettings(); return true; } return false; };
+window.painelBack = function(){
+  if (!isOpen()) return false;
+  if (wizard){ if (wizStep > 0) wizGo(-1); else closeSettings(); return true; }
+  var a = document.activeElement;
+  if (a && $("#panes").contains(a) || a && $(".p-foot").contains(a)){ var b = settingsEl.querySelector('#side [data-tab="' + curTab + '"]'); if (b){ b.focus(); return true; } }
+  closeSettings(); return true;
+};
 
 function searchCity(){
   var q = $("#cityInput").value.trim(), box = $("#cityList");
@@ -932,13 +1408,13 @@ function searchCity(){
     var list = d.results || [];
     if (!list.length){ box.innerHTML = '<div class="note">Nenhuma cidade encontrada</div>'; return; }
     box.innerHTML = list.map(function(r, i){
-      return '<button data-f data-i="' + i + '">' + esc(r.name) + (r.admin1 ? ", " + esc(r.admin1) : "") + ' <span class="muted">' + esc(r.country || "") + '</span></button>';
+      return '<button data-f data-i="' + i + '">' + esc(r.name) + (r.admin1 ? ", " + esc(r.admin1) : "") + ' <span class="muted">' + esc(r.country || "") + "</span></button>";
     }).join("");
     bindAll("#cityList button", function(b){
       b.onclick = function(){
         var r = list[+b.getAttribute("data-i")];
         S.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude };
-        saveSettings(); box.innerHTML = ""; $("#cityInput").value = ""; renderSettings(); $("#teamInput").focus(); loadWeather();
+        saveSettings(); box.innerHTML = ""; $("#cityInput").value = ""; renderPanes(); $("#teamInput").focus(); loadWeather();
       };
     });
     box.querySelector("button").focus();
@@ -947,13 +1423,13 @@ function searchCity(){
 function searchTeam(){
   var q = $("#teamInput").value.trim(), box = $("#teamList");
   if (!q) return;
-  if (S.teams.length >= MAX_TEAMS){ box.innerHTML = '<div class="note">Você já tem ' + MAX_TEAMS + ' times. Remova um para adicionar outro.</div>'; return; }
+  if (S.teams.length >= MAX_TEAMS){ box.innerHTML = '<div class="note">Você já tem ' + MAX_TEAMS + " times. Remova um para adicionar outro.</div>"; return; }
   box.innerHTML = '<div class="note">Buscando…</div>';
   searchTeamsESPN(q).then(function(list){
     if (!list.length){ box.innerHTML = '<div class="note">Nenhum time encontrado. Tente outro nome (ex.: Corinthians, Grêmio, Lakers, Celtics).</div>'; return; }
     box.innerHTML = list.map(function(t, i){
       var have = S.teams.some(function(x){ return x.id === t.id; });
-      return '<button data-f data-i="' + i + '">' + badgeImg(t.logo, t.name, "xs") + esc(t.name) + ' <span class="muted">' + SPORT_PT[t.sport] + " · " + esc(leagueName(t.league)) + '</span><span class="x">' + (have ? "já adicionado" : "+ adicionar") + '</span></button>';
+      return '<button data-f data-i="' + i + '">' + badgeImg(t.logo, t.name, "xs") + esc(t.name) + ' <span class="muted">' + SPORT_PT[t.sport] + " · " + esc(leagueName(t.league)) + '</span><span class="x">' + (have ? "já adicionado" : "+ adicionar") + "</span></button>";
     }).join("");
     bindAll("#teamList button", function(b){
       b.onclick = function(){
@@ -962,7 +1438,7 @@ function searchTeam(){
           S.teams.push(t); saveSettings(); loadTeam(t);
           sportIdx = S.teams.length - 1;
         }
-        box.innerHTML = ""; $("#teamInput").value = ""; renderSettings(); renderSports(); $("#teamInput").focus();
+        box.innerHTML = ""; $("#teamInput").value = ""; renderPanes(); renderSports(); $("#teamInput").focus();
       };
     });
     box.querySelector("button").focus();
@@ -970,52 +1446,68 @@ function searchTeam(){
 }
 $("#citySearch").onclick = searchCity;
 $("#teamSearch").onclick = searchTeam;
-$("#f1On").onclick = function(){ S.f1 = true; saveSettings(); renderSettings(); loadF1(); renderSports(); $("#f1On").focus(); };
-$("#f1Off").onclick = function(){ S.f1 = false; saveSettings(); renderSettings(); renderSports(); $("#f1Off").focus(); };
-$("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderSettings(); applyNight(); $("#nightOn").focus(); };
-$("#nightOff").onclick = function(){ S.night = false; saveSettings(); renderSettings(); applyNight(); $("#nightOff").focus(); };
+$("#f1On").onclick = function(){ S.f1 = true; saveSettings(); renderPanes(); loadF1(); renderSports(); $("#f1On").focus(); };
+$("#f1Off").onclick = function(){ S.f1 = false; saveSettings(); renderPanes(); renderSports(); $("#f1Off").focus(); };
+$("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderPanes(); applyNight(); $("#nightOn").focus(); };
+$("#nightOff").onclick = function(){ S.night = false; saveSettings(); renderPanes(); applyNight(); $("#nightOff").focus(); };
 function saveDrive(){
   var v = $("#driveInput").value.trim();
   if (v && !driveFolderId(v)){ $("#phInfo").innerHTML = "<b>Esse link não parece ser de uma pasta do Google Drive.</b><br>" + photoHelp(); return; }
   S.driveFolder = v; saveSettings(); $("#driveInput").value = "";
-  DRIVE_STATUS = v ? "Lendo a pasta…" : ""; renderSettings(); $("#driveInput").focus();
-  loadPhotos().then(renderSettings);
+  DRIVE_STATUS = v ? "Lendo a pasta…" : ""; renderPanes(); $("#driveInput").focus();
+  loadPhotos().then(renderPanes);
 }
 function saveDriveKey(){
   S.driveKey = $("#driveKeyInput").value.trim(); saveSettings(); $("#driveKeyInput").value = "";
-  DRIVE_STATUS = "Lendo a pasta…"; renderSettings(); $("#driveKeyInput").focus();
-  loadPhotos().then(renderSettings);
+  DRIVE_STATUS = "Lendo a pasta…"; renderPanes(); $("#driveKeyInput").focus();
+  loadPhotos().then(renderPanes);
 }
 $("#driveSave").onclick = saveDrive;
 $("#driveKeySave").onclick = saveDriveKey;
-$("#closeBtn").onclick = closeSettings;
 
-function moveFocus(dir){
-  var f = [].filter.call(settingsEl.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null; });
-  if (!f.length) return;
-  var i = f.indexOf(document.activeElement);
-  var n = i < 0 ? 0 : Math.max(0, Math.min(f.length - 1, i + dir));
-  f[n].focus();
-  if (f[n].scrollIntoView) f[n].scrollIntoView({ block: "nearest" });
+/* Navegação pelo controle: vai para o item mais próximo na direção da seta */
+function navigable(){
+  return [].filter.call(settingsEl.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null && !el.classList.contains("hidden"); });
+}
+function spatial(dir){
+  var els = navigable(), cur = document.activeElement;
+  if (!els.length) return;
+  if (els.indexOf(cur) < 0){ els[0].focus(); return; }
+  var r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bestScore = Infinity;
+  var horiz = dir === "left" || dir === "right";
+  els.forEach(function(el){
+    if (el === cur) return;
+    var b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    var ok = dir === "right" ? b.left >= r.right - 4 : dir === "left" ? b.right <= r.left + 4 : dir === "down" ? b.top >= r.bottom - 4 : b.bottom <= r.top + 4;
+    if (!ok) return;
+    var main = horiz ? Math.abs(x - cx) : Math.abs(y - cy);
+    var overlap = horiz ? (b.bottom > r.top && b.top < r.bottom) : (b.right > r.left && b.left < r.right);
+    var cross = overlap ? 0 : (horiz ? Math.abs(y - cy) : Math.abs(x - cx));
+    var score = main + cross * 3;
+    if (score < bestScore){ bestScore = score; best = el; }
+  });
+  if (best){ best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: "nearest" }); }
 }
 document.addEventListener("keydown", function(e){
   var k = e.key, code = e.keyCode;
   if (!isOpen()){
     if (k === "Enter" || k === " " || k === "ContextMenu" || k === "m" || code === 13 || code === 82 || code === 23){ e.preventDefault(); openSettings(); }
-    else if (k === "ArrowRight"){ e.preventDefault(); stepSports(1); }
-    else if (k === "ArrowLeft"){ e.preventDefault(); stepSports(-1); }
-    else if (k === "ArrowDown"){ e.preventDefault(); stepNews(1); }
-    else if (k === "ArrowUp"){ e.preventDefault(); stepNews(-1); }
+    else if (k === "ArrowRight"){ e.preventDefault(); stepSports(1); flashHint(); }
+    else if (k === "ArrowLeft"){ e.preventDefault(); stepSports(-1); flashHint(); }
+    else if (k === "ArrowDown"){ e.preventDefault(); stepNews(1); stepMiniNews(); flashHint(); }
+    else if (k === "ArrowUp"){ e.preventDefault(); stepNews(-1); stepMiniNews(); flashHint(); }
     return;
   }
-  if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); closeSettings(); return; }
+  if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); window.painelBack(); return; }
   var a = document.activeElement, inInput = a && a.tagName === "INPUT";
-  if (k === "ArrowDown" || (k === "ArrowRight" && !inInput)){ e.preventDefault(); moveFocus(1); }
-  else if (k === "ArrowUp" || (k === "ArrowLeft" && !inInput)){ e.preventDefault(); moveFocus(-1); }
+  var dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+  if (dirs[k] && !(inInput && (k === "ArrowLeft" || k === "ArrowRight"))){ e.preventDefault(); spatial(dirs[k]); }
   else if ((k === "Enter" || code === 13) && inInput){ e.preventDefault(); ({ cityInput: searchCity, teamInput: searchTeam, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})(); }
 });
 
 /* ---------- Início ---------- */
+cleanLook();
+applyLook();
 tickClock(); setInterval(tickClock, 1000);
 applyNight(); setInterval(applyNight, 60e3);
 setInterval(shiftGrid, 4 * 60e3);
@@ -1029,12 +1521,13 @@ loadFx(); setInterval(loadFx, 5 * 60e3);
 loadFxHist(); setInterval(loadFxHist, 60 * 60e3);
 loadNews(); setInterval(loadNews, 15 * 60e3);
 newsTimer = setInterval(function(){ stepNews(1); }, 20e3);
+setInterval(stepMiniNews, 9e3);
 migrateTeams().then(loadAllSports); setInterval(loadAllSports, 30 * 60e3); setInterval(liveRefresh, 2 * 60e3);
 sportTimer = setInterval(function(){ stepSports(1); }, 15e3);
 loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
 
 if (IS_APP) saveSettings();
-if (!S.onboarded) openSettings();
+if (!S.onboarded) openSettings(); else flashHint();
 })();
 </script>
 </body>

@@ -6,16 +6,22 @@
 <meta name="theme-color" content="#0a0e13">
 <title>Painel da Casa · Configurar</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--line:#e4e7ec;--text:#14181f;--muted:#6b7585;--accent:#e0a12e;--accent-bg:#fff4dc;--ok:#1f9d55;--bad:#d64545}
+:root{--bg:#f4f5f7;--card:#fff;--line:#e4e7ec;--text:#14181f;--muted:#6b7585;--accent:#e0a12e;--accent-bg:#fff4dc;--bad:#d64545}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:5rem}
-header{background:#0a0e13;color:#eef2f6;padding:1.4rem 1.2rem 1.2rem;padding-top:calc(1.4rem + env(safe-area-inset-top))}
-header h1{font-size:1.35rem;font-weight:600}
-header p{color:#9aa6b6;font-size:.92rem;margin-top:.2rem}
-.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;margin-top:.7rem;color:#c9d3df}
+header{background:#0a0e13;color:#eef2f6;padding:1.3rem 1.2rem .2rem;padding-top:calc(1.3rem + env(safe-area-inset-top))}
+header h1{font-size:1.3rem;font-weight:600}
+header p{color:#9aa6b6;font-size:.9rem;margin-top:.15rem}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;margin-top:.6rem;color:#c9d3df}
 .status i{width:.55rem;height:.55rem;border-radius:50%;background:#8996a7;display:inline-block}
 .status.on i{background:#4fd18b}.status.off i{background:#ff6b6b}
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:sticky;top:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:transparent;border:0;color:#9aa6b6;font:inherit;font-size:.95rem;font-weight:500;padding:.75rem .7rem;border-bottom:3px solid transparent;border-radius:0}
+.tabs button.on{color:#fff;border-bottom-color:var(--accent)}
+.tabbar{position:sticky;top:0;z-index:4;background:#0a0e13;padding:.5rem .6rem 0}
 main{max-width:34rem;margin:0 auto;padding:1rem}
+.tab{display:none}.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.1rem 1.2rem;margin-bottom:1rem}
 .card h2{font-size:1.05rem;font-weight:600;margin-bottom:.2rem}
 .card .help{color:var(--muted);font-size:.88rem;margin-bottom:.8rem}
@@ -24,8 +30,6 @@ main{max-width:34rem;margin:0 auto;padding:1rem}
 input[type=text],input[type=url]{flex:1;min-width:0;font:inherit;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.7rem;background:#fafbfc}
 input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
 button{font:inherit;font-weight:500;border:1px solid var(--line);background:#fff;border-radius:.7rem;padding:.65rem .95rem;color:var(--text);cursor:pointer}
-button.main{background:#14181f;color:#fff;border-color:#14181f}
-button:disabled{opacity:.5}
 .list{display:grid;gap:.45rem;margin-top:.6rem}
 .list:empty{display:none}
 .item{display:flex;align-items:center;gap:.7rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.7rem;background:#fff;text-align:left;width:100%}
@@ -35,14 +39,34 @@ button:disabled{opacity:.5}
 .item .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .t span{font-size:.82rem;color:var(--muted)}
 .item .x{color:var(--muted);font-size:.85rem;white-space:nowrap}
-.item .x.add{color:var(--accent);font-weight:600}
+.item .x.add{color:#a8740d;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem}
-.chip{border-radius:2rem;padding:.5rem .9rem;font-size:.92rem}
+.chip{border-radius:2rem;padding:.5rem .9rem;font-size:.92rem;display:inline-flex;align-items:center;gap:.45rem}
 .chip.on{background:var(--accent-bg);border-color:var(--accent);color:#6b4a07;font-weight:600}
+.chip .dot{width:1.05rem;height:1.05rem;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
 .seg{display:flex;background:#eef0f3;border-radius:.75rem;padding:.25rem;gap:.25rem}
 .seg button{flex:1;border:0;background:transparent;padding:.55rem}
 .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 .note{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.layouts{display:grid;gap:.6rem}
+.lay{display:flex;gap:.8rem;align-items:center;text-align:left;padding:.6rem;border-radius:.9rem}
+.lay.on{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.lay b{display:block;font-size:1rem}
+.lay span{font-size:.84rem;color:var(--muted);font-weight:400;line-height:1.35;display:block}
+.pv{width:7.2rem;flex:none;aspect-ratio:16/9;border-radius:.45rem;overflow:hidden;position:relative;background:#0b1016}
+.pv-b{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.8fr 1.3fr;gap:6%;padding:7%}
+.pv-b i{background:#2a3442;border-radius:.15rem}
+.pv-r{background:radial-gradient(circle at 70% 35%,#e2a35a 0,#a85a3c 22%,#3d2a3a 48%,#162232 80%)}
+.pv-r i{position:absolute;background:rgba(255,255,255,.9);border-radius:.1rem;height:7%}
+.pv-m{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8edf3;font-weight:200;font-size:1.15rem}
+.pv-m i{position:absolute;left:7%;right:7%;bottom:8%;height:12%;display:flex;gap:5%}
+.pv-m i:before,.pv-m i:after{content:"";flex:1;background:#2a3442;border-radius:.12rem}
+.pv-m i:after{flex:2.4}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tg{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.65rem .75rem}
+.tg .box{width:1.25rem;height:1.25rem;border-radius:.35rem;border:2px solid #b6bec9;flex:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.tg.on{border-color:var(--accent);background:var(--accent-bg)}
+.tg.on .box{background:var(--accent);border-color:var(--accent)}
 .upload{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.9rem;border:2px dashed #cfd5de;border-radius:.9rem;background:#fafbfc;font-weight:600;cursor:pointer}
 .upload input{display:none}
 .bar{height:.4rem;background:#eef0f3;border-radius:1rem;overflow:hidden;margin-top:.7rem;display:none}
@@ -64,56 +88,91 @@ details summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-top:.8
   <p>Tudo o que você mudar aqui aparece na TV na hora.</p>
   <div class="status" id="status"><i></i><span>Conectando à TV…</span></div>
 </header>
+<div class="tabbar"><nav class="tabs" id="tabs">
+  <button data-tab="visual" class="on">Visual</button>
+  <button data-tab="fotos">Fotos</button>
+  <button data-tab="esportes">Esportes</button>
+  <button data-tab="noticias">Notícias</button>
+  <button data-tab="geral">Cidade</button>
+</nav></div>
 
 <main id="app">
-  <section class="card">
-    <h2>Fotos</h2>
-    <div class="help">Escolha fotos da galeria. Elas são reduzidas para o tamanho da TV antes de enviar.</div>
-    <label class="upload">＋ Enviar fotos<input type="file" id="files" accept="image/*" multiple></label>
-    <div class="bar" id="bar"><i></i></div>
-    <div class="note" id="upMsg"></div>
-    <div class="grid" id="grid"></div>
-    <details id="driveBox">
-      <summary>Usar uma pasta do Google Drive (opcional)</summary>
-      <div class="note">Crie uma pasta no Drive, compartilhe como “Qualquer pessoa com o link” e cole o link aqui. As fotos da pasta aparecem junto com as enviadas.</div>
-      <div class="row" style="margin-top:.6rem"><input type="url" id="drive" placeholder="Link da pasta do Drive"><button id="driveSave">Salvar</button></div>
-      <div class="row" style="margin-top:.5rem"><input type="text" id="driveKey" placeholder="Chave da API (só se a pasta não carregar)"><button id="driveKeySave">Salvar</button></div>
-      <div class="note" id="driveCur"></div>
-    </details>
-  </section>
+  <div class="tab on" data-tab="visual">
+    <section class="card">
+      <h2>Layout</h2>
+      <div class="help">Como as informações ficam organizadas na TV.</div>
+      <div class="layouts" id="layouts"></div>
+    </section>
+    <section class="card">
+      <h2>O que aparece na tela</h2>
+      <div class="toggles" id="show"></div>
+      <div class="note" id="showNote"></div>
+    </section>
+    <section class="card">
+      <h2>Tema</h2>
+      <div class="chips" id="themes"></div>
+      <h2 style="margin-top:1.1rem">Cor de destaque</h2>
+      <div class="chips" id="accents" style="margin-top:.5rem"></div>
+      <h2 style="margin-top:1.1rem">Fundo</h2>
+      <div class="seg" id="bgs" style="margin-top:.5rem"></div>
+      <div class="note" id="bgNote"></div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Cidade</h2>
-    <div class="help">Usada na previsão do tempo.</div>
-    <div class="cur" id="cityCur"></div>
-    <div class="row"><input type="text" id="cityQ" placeholder="Buscar cidade" enterkeyhint="search"><button id="cityBtn">Buscar</button></div>
-    <div class="list" id="cityList"></div>
-  </section>
+  <div class="tab" data-tab="fotos">
+    <section class="card">
+      <h2>Fotos</h2>
+      <div class="help">Escolha fotos da galeria. Elas são reduzidas para o tamanho da TV antes de enviar.</div>
+      <label class="upload">＋ Enviar fotos<input type="file" id="files" accept="image/*" multiple></label>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="note" id="upMsg"></div>
+      <div class="grid" id="grid"></div>
+      <details id="driveBox">
+        <summary>Usar uma pasta do Google Drive (opcional)</summary>
+        <div class="note">Crie uma pasta no Drive, compartilhe como “Qualquer pessoa com o link” e cole o link aqui. As fotos da pasta aparecem junto com as enviadas.</div>
+        <div class="row" style="margin-top:.6rem"><input type="url" id="drive" placeholder="Link da pasta do Drive"><button id="driveSave">Salvar</button></div>
+        <div class="row" style="margin-top:.5rem"><input type="text" id="driveKey" placeholder="Chave da API (só se a pasta não carregar)"><button id="driveKeySave">Salvar</button></div>
+        <div class="note" id="driveCur"></div>
+      </details>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Times</h2>
-    <div class="help">Futebol e basquete (NBA), até 5 times.</div>
-    <div class="list" id="myTeams"></div>
-    <div class="row" style="margin-top:.7rem"><input type="text" id="teamQ" placeholder="Ex.: Corinthians, Grêmio, Lakers" enterkeyhint="search"><button id="teamBtn">Buscar</button></div>
-    <div class="list" id="teamList"></div>
-  </section>
+  <div class="tab" data-tab="esportes">
+    <section class="card">
+      <h2>Times</h2>
+      <div class="help">Futebol e basquete (NBA), até 5 times.</div>
+      <div class="list" id="myTeams"></div>
+      <div class="row" style="margin-top:.7rem"><input type="text" id="teamQ" placeholder="Ex.: Corinthians, Grêmio, Lakers" enterkeyhint="search"><button id="teamBtn">Buscar</button></div>
+      <div class="list" id="teamList"></div>
+    </section>
+    <section class="card">
+      <h2>Fórmula 1</h2>
+      <div class="seg" id="f1"><button data-v="1">Acompanhar</button><button data-v="0">Não acompanhar</button></div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Fórmula 1</h2>
-    <div class="seg" id="f1"><button data-v="1">Acompanhar</button><button data-v="0">Não acompanhar</button></div>
-  </section>
+  <div class="tab" data-tab="noticias">
+    <section class="card">
+      <h2>Notícias</h2>
+      <div class="help">Escolha uma ou mais fontes.</div>
+      <div class="chips" id="news"></div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Notícias</h2>
-    <div class="help">Escolha uma ou mais fontes.</div>
-    <div class="chips" id="news"></div>
-  </section>
-
-  <section class="card">
-    <h2>Escurecer a tela à noite</h2>
-    <div class="help">Das 23h às 6h.</div>
-    <div class="seg" id="night"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div>
-  </section>
+  <div class="tab" data-tab="geral">
+    <section class="card">
+      <h2>Cidade</h2>
+      <div class="help">Usada na previsão do tempo.</div>
+      <div class="cur" id="cityCur"></div>
+      <div class="row"><input type="text" id="cityQ" placeholder="Buscar cidade" enterkeyhint="search"><button id="cityBtn">Buscar</button></div>
+      <div class="list" id="cityList"></div>
+    </section>
+    <section class="card">
+      <h2>Escurecer a tela à noite</h2>
+      <div class="help">Das 23h às 6h.</div>
+      <div class="seg" id="night"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div>
+    </section>
+  </div>
 </main>
 
 <div class="saved" id="saved"></div>
@@ -122,6 +181,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-top:.8
 (function(){
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
+function each(sel, fn){ [].forEach.call(document.querySelectorAll(sel), fn); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var K = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || "";
 function api(path){ return path + (path.indexOf("?") < 0 ? "?" : "&") + "k=" + encodeURIComponent(K); }
@@ -129,6 +189,16 @@ function api(path){ return path + (path.indexOf("?") < 0 ? "?" : "&") + "k=" + e
 var NEWS = { g1: "g1", g1sp: "g1 São Paulo", ge: "ge (esportes)", folha: "Folha", bbc: "BBC Brasil", cnn: "CNN Brasil", uol: "UOL", abr: "Agência Brasil", tec: "TecMundo" };
 var SPORT_PT = { soccer: "Futebol", basketball: "Basquete" };
 var LEAGUE_PT = {"bra.1":"Brasileirão Série A","bra.2":"Brasileirão Série B","bra.3":"Brasileirão Série C","eng.1":"Premier League","esp.1":"LaLiga","ita.1":"Serie A (Itália)","ger.1":"Bundesliga","fra.1":"Ligue 1","por.1":"Liga Portugal","arg.1":"Liga Argentina","usa.1":"MLS","nba":"NBA","wnba":"WNBA","mens-college-basketball":"NCAA"};
+var LAYOUTS = {
+  blocos:  ["Blocos", "Tudo em quadros: tempo, câmbio, fotos, esportes e notícias.", '<div class="pv pv-b"><i></i><i></i><i></i><i></i><i></i><i></i></div>'],
+  retrato: ["Porta-retratos", "Fotos em tela cheia, com hora, tempo, notícias e jogos discretos por cima.", '<div class="pv pv-r"><i style="left:6%;top:9%;width:26%;height:13%"></i><i style="right:6%;top:9%;width:16%"></i><i style="left:6%;bottom:9%;width:46%"></i><i style="right:6%;bottom:9%;width:20%"></i></div>'],
+  minimal: ["Minimalista", "Relógio grande e as informações numa linha, sem distrações.", '<div class="pv pv-m">21:45<i></i></div>']
+};
+var WIDGETS = [["clock", "Relógio e data"], ["weather", "Tempo"], ["fx", "Dólar e euro"], ["photos", "Fotos"], ["sports", "Esportes"], ["news", "Notícias"]];
+var THEMES = { grafite: ["Grafite", "#131a22"], preto: ["Preto", "#000"], noite: ["Azul-noite", "#111c31"], floresta: ["Floresta", "#111f1a"], vinho: ["Vinho", "#211219"], claro: ["Claro", "#fff"] };
+var ACCENTS = { ambar: ["Âmbar", "#f5b544"], azul: ["Azul", "#5aa9ff"], verde: ["Verde", "#43c98a"], rosa: ["Rosa", "#ff7aa8"], roxo: ["Roxo", "#a98bff"], coral: ["Coral", "#ff8a5c"] };
+var BGS = { solido: "Cor sólida", gradiente: "Gradiente", fotos: "Fotos" };
+var SHOW_DEF = { clock: true, weather: true, fx: true, photos: true, sports: true, news: true };
 function leagueName(s){ return LEAGUE_PT[s] || String(s || "").toUpperCase(); }
 var MAX_TEAMS = 5;
 var S = null;
@@ -158,31 +228,73 @@ function save(msg){
   }).catch(fail);
 }
 
+/* ---------- abas ---------- */
+each("#tabs button", function(b){
+  b.onclick = function(){
+    var t = b.getAttribute("data-tab");
+    each("#tabs button", function(x){ x.classList.toggle("on", x === b); });
+    each("main .tab", function(x){ x.classList.toggle("on", x.getAttribute("data-tab") === t); });
+    window.scrollTo(0, 0);
+  };
+});
+
 /* ---------- render ---------- */
 function badge(url, name){
   var ini = esc(String(name || "?").slice(0, 2).toUpperCase());
   return url ? '<img src="' + esc(url) + '" alt="" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>' + ini + '</span>\'">' : '<span class="ph">' + ini + '</span>';
 }
 function render(){
+  /* visual */
+  $("#layouts").innerHTML = Object.keys(LAYOUTS).map(function(k){
+    var l = LAYOUTS[k];
+    return '<button class="lay' + (S.layout === k ? " on" : "") + '" data-lay="' + k + '">' + l[2] + '<span><b>' + l[0] + '</b><span>' + l[1] + '</span></span></button>';
+  }).join("");
+  each("[data-lay]", function(b){ b.onclick = function(){ S.layout = b.getAttribute("data-lay"); render(); save("Layout: " + LAYOUTS[S.layout][0]); }; });
+  $("#show").innerHTML = WIDGETS.map(function(w){
+    var on = !!S.show[w[0]];
+    return '<button class="tg' + (on ? " on" : "") + '" data-show="' + w[0] + '"><span class="box">' + (on ? "✓" : "") + "</span>" + w[1] + "</button>";
+  }).join("");
+  each("[data-show]", function(b){ b.onclick = function(){ var k = b.getAttribute("data-show"); S.show[k] = !S.show[k]; render(); save(); }; });
+  $("#showNote").textContent = S.layout === "retrato" ? "No porta-retratos as fotos sempre ficam no fundo." : S.layout === "minimal" ? "No minimalista as fotos aparecem só com o fundo “Fotos”." : "";
+  $("#themes").innerHTML = Object.keys(THEMES).map(function(k){
+    return '<button class="chip' + (S.theme === k ? " on" : "") + '" data-theme="' + k + '"><span class="dot" style="background:' + THEMES[k][1] + '"></span>' + THEMES[k][0] + "</button>";
+  }).join("");
+  each("[data-theme]", function(b){ b.onclick = function(){ S.theme = b.getAttribute("data-theme"); render(); save("Tema: " + THEMES[S.theme][0]); }; });
+  $("#accents").innerHTML = Object.keys(ACCENTS).map(function(k){
+    return '<button class="chip' + (S.accent === k ? " on" : "") + '" data-accent="' + k + '"><span class="dot" style="background:' + ACCENTS[k][1] + '"></span>' + ACCENTS[k][0] + "</button>";
+  }).join("");
+  each("[data-accent]", function(b){ b.onclick = function(){ S.accent = b.getAttribute("data-accent"); render(); save("Cor: " + ACCENTS[S.accent][0]); }; });
+  $("#bgs").innerHTML = Object.keys(BGS).map(function(k){ return '<button class="' + (S.bg === k ? "on" : "") + '" data-bg="' + k + '">' + BGS[k] + "</button>"; }).join("");
+  each("[data-bg]", function(b){ b.onclick = function(){ S.bg = b.getAttribute("data-bg"); render(); save("Fundo: " + BGS[S.bg]); }; });
+  $("#bgNote").textContent = S.layout === "retrato" ? "No porta-retratos o fundo é sempre a foto." : "";
+
+  /* geral */
   $("#cityCur").textContent = S.city ? S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "") : "—";
+  seg("#night", S.night !== false);
+
+  /* esportes */
   $("#myTeams").innerHTML = (S.teams || []).map(function(t, i){
     return '<button class="item" data-rm="' + i + '">' + badge(t.logo, t.name) + '<span class="t"><b>' + esc(t.name) + '</b><span>' + (SPORT_PT[t.sport] || "") + " · " + esc(leagueName(t.league)) + '</span></span><span class="x">Remover</span></button>';
   }).join("") || '<div class="note">Nenhum time ainda.</div>';
-  [].forEach.call(document.querySelectorAll("[data-rm]"), function(b){
+  each("[data-rm]", function(b){
     b.onclick = function(){ var t = S.teams.splice(+b.getAttribute("data-rm"), 1)[0]; render(); save((t ? t.name : "Time") + " removido"); };
   });
   seg("#f1", S.f1 !== false);
-  seg("#night", S.night !== false);
+
+  /* notícias */
   $("#news").innerHTML = Object.keys(NEWS).map(function(k){
-    return '<button class="chip' + (S.news.indexOf(k) >= 0 ? " on" : "") + '" data-n="' + k + '">' + (S.news.indexOf(k) >= 0 ? "✓ " : "") + esc(NEWS[k]) + '</button>';
+    var on = S.news.indexOf(k) >= 0;
+    return '<button class="chip' + (on ? " on" : "") + '" data-n="' + k + '">' + (on ? "✓ " : "") + esc(NEWS[k]) + "</button>";
   }).join("");
-  [].forEach.call(document.querySelectorAll("[data-n]"), function(b){
+  each("[data-n]", function(b){
     b.onclick = function(){
       var k = b.getAttribute("data-n"), i = S.news.indexOf(k);
       if (i >= 0){ if (S.news.length === 1){ flash("Deixe pelo menos uma fonte", true); return; } S.news.splice(i, 1); } else S.news.push(k);
       render(); save();
     };
   });
+
+  /* fotos */
   $("#driveCur").textContent = S.driveFolder ? "Pasta configurada" + (S.driveKey ? " (com chave)" : "") + "." : "";
   if (S.driveFolder) $("#driveBox").open = true;
 }
@@ -191,9 +303,7 @@ function seg(sel, on){
   bs[0].className = on ? "on" : ""; bs[1].className = on ? "" : "on";
 }
 function bindSeg(sel, key){
-  [].forEach.call(document.querySelectorAll(sel + " button"), function(b){
-    b.onclick = function(){ S[key] = b.getAttribute("data-v") === "1"; render(); save(); };
-  });
+  each(sel + " button", function(b){ b.onclick = function(){ S[key] = b.getAttribute("data-v") === "1"; render(); save(); }; });
 }
 
 /* ---------- cidade ---------- */
@@ -206,7 +316,7 @@ function searchCity(){
     box.innerHTML = list.map(function(r, i){
       return '<button class="item" data-c="' + i + '"><span class="t"><b>' + esc(r.name) + '</b><span>' + esc([r.admin1, r.country].filter(Boolean).join(" · ")) + '</span></span><span class="x add">Escolher</span></button>';
     }).join("");
-    [].forEach.call(box.querySelectorAll("[data-c]"), function(b){
+    each("#cityList [data-c]", function(b){
       b.onclick = function(){
         var r = list[+b.getAttribute("data-c")];
         S.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude };
@@ -233,7 +343,7 @@ function searchTeams(){
       var have = S.teams.some(function(x){ return x.id === t.id; });
       return '<button class="item" data-t="' + i + '">' + badge(t.logo, t.name) + '<span class="t"><b>' + esc(t.name) + '</b><span>' + SPORT_PT[t.sport] + " · " + esc(leagueName(t.league)) + '</span></span><span class="x' + (have ? "" : " add") + '">' + (have ? "Já está" : "Adicionar") + '</span></button>';
     }).join("");
-    [].forEach.call(box.querySelectorAll("[data-t]"), function(b){
+    each("#teamList [data-t]", function(b){
       b.onclick = function(){
         var t = list[+b.getAttribute("data-t")];
         if (!S.teams.some(function(x){ return x.id === t.id; })) S.teams.push(t);
@@ -250,7 +360,7 @@ function loadPhotos(){
       return '<div><img loading="lazy" src="' + esc(api("/photo/" + encodeURIComponent(f.name))) + '" alt=""><button data-del="' + esc(f.name) + '" aria-label="Apagar">×</button></div>';
     }).join("");
     $("#upMsg").textContent = list.length ? list.length + " foto(s) na TV" : "Nenhuma foto enviada ainda.";
-    [].forEach.call(document.querySelectorAll("[data-del]"), function(b){
+    each("[data-del]", function(b){
       b.onclick = function(){
         if (!confirm("Apagar esta foto da TV?")) return;
         req("POST", "/api/photos/delete?name=" + encodeURIComponent(b.getAttribute("data-del"))).then(function(){ flash("Foto apagada"); loadPhotos(); }).catch(fail);
@@ -293,8 +403,6 @@ function upload(files){
   }
   next(0).catch(fail);
 }
-
-/* ---------- Drive ---------- */
 function driveId(v){ v = String(v || "").trim(); var m = v.match(/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/); return m ? m[1] : (/^[\w-]{10,}$/.test(v) ? v : ""); }
 
 /* ---------- início ---------- */
@@ -316,6 +424,11 @@ req("GET", "/api/settings").then(function(s){
   S = s || {};
   S.teams = Array.isArray(S.teams) ? S.teams : [];
   S.news = Array.isArray(S.news) && S.news.length ? S.news : ["g1"];
+  S.show = Object.assign({}, SHOW_DEF, S.show || {});
+  if (!LAYOUTS[S.layout]) S.layout = "blocos";
+  if (!THEMES[S.theme]) S.theme = "grafite";
+  if (!ACCENTS[S.accent]) S.accent = "ambar";
+  if (!BGS[S.bg]) S.bg = "solido";
   if (!S.city) S.city = { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 };
   status("on", "Conectado à TV");
   render();
