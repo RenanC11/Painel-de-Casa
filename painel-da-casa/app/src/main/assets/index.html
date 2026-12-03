@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da Casa</title>
+<style>
+:root{
+  --bg:#0a0e13; --card:#131a22; --line:#212b37; --deep:#0f151c;
+  --text:#eef2f6; --muted:#8996a7; --soft:#b8c3d1;
+  --accent:#f5b544; --up:#4fd18b; --down:#ff6b6b; --blue:#6cb6ff; --f1:#e10600;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:calc(100vh / 54)}
+body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:filter 3s}
+body.night{filter:brightness(.55)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+.grid{position:absolute;inset:1.6rem;display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.95fr 1.55fr;gap:1.2rem;transition:transform 4s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.3rem 1.6rem;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;position:relative}
+.card h2{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;white-space:nowrap}
+.card h2 span:last-child{letter-spacing:.04em;text-transform:none;font-weight:400}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.empty{flex:1;display:flex;flex-direction:column;gap:.5rem;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;text-align:center;line-height:1.4}
+
+/* Relógio */
+#clock{justify-content:space-between}
+.greet{font-size:1.3rem;color:var(--soft)}
+.time{font-size:7.4rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+.time small{font-size:2.3rem;color:var(--muted);margin-left:.5rem;font-weight:300;letter-spacing:0}
+.date{font-size:1.7rem;font-weight:500;margin-top:.5rem}
+.hint{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+.hint kbd{border:1px solid var(--line);border-radius:.4rem;padding:.05rem .5rem;font-family:inherit;color:var(--soft)}
+
+/* Tempo */
+.w-now{display:flex;align-items:center;gap:1rem}
+.w-icon{width:4.6rem;height:4.6rem;flex:none}
+.w-temp{font-size:4rem;font-weight:300;line-height:1}
+.w-desc{font-size:1.05rem;color:var(--soft);margin-top:.3rem}
+.w-meta{margin-left:auto;display:grid;gap:.3rem;font-size:.9rem;color:var(--muted);text-align:right;white-space:nowrap}
+.w-meta b{color:var(--text);font-weight:500}
+.w-days{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;border-top:1px solid var(--line);padding-top:.8rem}
+.w-day{text-align:center;font-size:.95rem}
+.w-day .d{color:var(--muted);text-transform:capitalize}
+.w-day svg{width:2.3rem;height:2.3rem;margin:.2rem auto;display:block}
+.w-day .t b{font-weight:500}
+.w-day .t span{color:var(--muted)}
+.w-day .r{font-size:.78rem;color:var(--blue);margin-top:.1rem}
+
+/* Câmbio */
+.fx{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.3rem;min-height:0}
+.fx + .fx{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.5rem}
+.fx-top{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem}
+.fx-name{font-size:1rem;color:var(--soft)}
+.fx-name b{display:inline-block;font-size:.72rem;letter-spacing:.08em;border:1px solid var(--line);border-radius:.35rem;padding:.05rem .4rem;margin-right:.5rem;color:var(--muted);font-weight:600}
+.fx-val{font-size:2.3rem;font-weight:400;line-height:1.05}
+.fx-row{display:flex;align-items:center;gap:1rem}
+.fx-chg{font-size:.95rem;font-weight:500;white-space:nowrap}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.spark{flex:1;height:2.2rem;display:block;min-width:0}
+
+/* Fotos */
+#photos{padding:0;background:#0d1218}
+.ph-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
+.ph-layer.show{opacity:1}
+.ph-tag{position:absolute;left:1.2rem;top:1.1rem;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:.35rem .7rem;border-radius:.5rem;z-index:2}
+#phEmpty{position:absolute;inset:0;padding:2rem}
+#phEmpty svg{width:4rem;height:4rem;opacity:.6}
+
+/* Esportes */
+.s-slide{flex:1;display:flex;flex-direction:column;min-height:0;animation:fade .6s ease}
+.t-head{display:flex;align-items:center;gap:1rem;margin-bottom:.9rem}
+.badge{width:3.2rem;height:3.2rem;object-fit:contain;flex:none}
+.badge.sm{width:2.3rem;height:2.3rem}
+.badge.xs{width:1.5rem;height:1.5rem}
+.ph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#1f2833;color:var(--soft);font-weight:700;font-size:.85rem}
+.ph.f1{background:var(--f1);color:#fff;border-radius:.7rem;font-style:italic;font-size:1.2rem;font-weight:800}
+.t-name{font-size:1.5rem;font-weight:500}
+.t-league{font-size:.92rem;color:var(--muted)}
+.sport{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:.35rem;padding:.05rem .4rem;margin-left:.5rem;color:var(--muted);vertical-align:middle}
+.sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:.1rem 0 .6rem}
+.next{background:var(--deep);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1.1rem;margin-bottom:1rem}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.7rem}
+.side{display:flex;flex-direction:column;align-items:center;gap:.45rem;font-size:1.1rem;font-weight:500;min-width:0;text-align:center;line-height:1.2}
+.side span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vs{color:var(--muted);font-size:1rem}
+.vs.live{color:var(--text);font-size:1.8rem;font-weight:500}
+.m-info{display:flex;justify-content:space-between;gap:1rem;margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem;font-size:.95rem;color:var(--soft)}
+.m-when{color:var(--accent);font-weight:500;white-space:nowrap}
+.race{font-size:1.35rem;font-weight:500}
+.res{list-style:none;display:grid;gap:.5rem;font-size:1rem}
+.res li{display:flex;align-items:center;gap:.65rem;min-width:0}
+.res .txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .dt{color:var(--muted);font-size:.88rem}
+.pill{width:1.6rem;height:1.6rem;border-radius:.45rem;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex:none;color:#0a0e13}
+.pill.V{background:var(--up)} .pill.E{background:#c3ccd8} .pill.D{background:var(--down)}
+.pill.p{background:#1f2833;color:var(--soft)} .pill.p1{background:#e8c25a} .pill.p2{background:#c9d1db} .pill.p3{background:#c98b5a}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;min-height:0}
+.pts{color:var(--muted);font-size:.88rem}
+
+/* Notícias */
+.n-list{list-style:none;display:grid;grid-template-rows:repeat(6,1fr);flex:1;min-height:0;animation:fade .8s ease}
+.n-list li{display:flex;flex-direction:column;justify-content:center;gap:.2rem;border-top:1px solid var(--line);min-height:0}
+.n-list li:first-child{border-top:0}
+.n-time{color:var(--muted);font-size:.8rem}
+.n-title{font-size:1.15rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dots{display:inline-flex;gap:.35rem;align-items:center}
+.dots i{width:.45rem;height:.45rem;border-radius:50%;background:var(--line);display:inline-block}
+.dots i.on{background:var(--soft)}
+
+/* Configurações / boas-vindas */
+.overlay{position:fixed;inset:0;background:rgba(4,7,10,.88);display:flex;align-items:center;justify-content:center;z-index:10}
+.hidden{display:none !important}
+.panel{width:min(54rem,92vw);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:2rem 2.4rem}
+.panel h1{font-size:2rem;font-weight:500;margin-bottom:.3rem}
+.panel .lead{color:var(--muted);font-size:1.05rem;margin-bottom:1.2rem;line-height:1.4}
+.panel section{border-top:1px solid var(--line);padding:1.1rem 0}
+.panel label{display:block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.6rem}
+.panel .step{display:inline-flex;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);color:#1a1405;align-items:center;justify-content:center;font-size:.8rem;margin-right:.5rem;letter-spacing:0}
+.cur{font-size:1.2rem;margin-bottom:.8rem}
+.row{display:flex;gap:.8rem}
+input,button{font:inherit;color:inherit}
+input{flex:1;background:#0d1218;border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem;font-size:1.1rem}
+button{background:#1d2631;border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.05rem;cursor:pointer}
+button.on{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:600}
+button.primary{background:var(--text);color:var(--bg);font-weight:600;width:100%;margin-top:1rem;font-size:1.2rem}
+[data-f]:focus{outline:.22rem solid var(--accent);outline-offset:.15rem}
+.list{display:grid;gap:.5rem;margin-top:.7rem}
+.list:empty{display:none}
+.list button{text-align:left;display:flex;align-items:center;gap:.8rem}
+.list button .x{margin-left:auto;color:var(--muted);font-size:.9rem}
+.mine{margin:0 0 .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.note{color:var(--muted);font-size:.95rem;line-height:1.45}
+.phone{display:flex;gap:1.6rem;align-items:center}
+.qr{background:#fff;padding:.7rem;border-radius:.9rem;width:12rem;height:12rem;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.phone-t{font-size:1.45rem;font-weight:500;margin-bottom:.4rem}
+.mono{font-family:"Roboto Mono",monospace;font-size:.85rem;margin-top:.5rem}
+.ph-qr{display:flex;gap:1.2rem;align-items:center;margin-top:.6rem;text-align:left}
+.ph-qr .qr{width:8rem;height:8rem;padding:.45rem}
+.toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.8rem 1.4rem;border-radius:2rem;font-size:1.1rem;font-weight:500;z-index:20;opacity:0;transition:opacity .4s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main class="grid" id="grid">
+  <section class="card" id="clock">
+    <div class="greet" id="greet">Olá</div>
+    <div>
+      <div class="time num" id="time">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="hint"><kbd>OK</kbd> configurar · <kbd>◀ ▶</kbd> esportes · <kbd>▲ ▼</kbd> notícias</div>
+  </section>
+
+  <section class="card" id="weather">
+    <h2><span id="wTitle">Tempo</span><span id="wUpd"></span></h2>
+    <div class="body" id="wBody"><div class="empty">Carregando previsão…</div></div>
+  </section>
+
+  <section class="card" id="fxCard">
+    <h2><span>Câmbio</span><span id="fxUpd"></span></h2>
+    <div class="body" id="fxBody"><div class="empty">Carregando cotações…</div></div>
+  </section>
+
+  <section class="card" id="photos">
+    <div class="ph-layer" id="ph0"></div>
+    <div class="ph-layer" id="ph1"></div>
+    <div class="empty" id="phEmpty">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 46l14-12 10 8 10-10 14 12"/></svg>
+      <div>Nenhuma foto ainda</div>
+      <div class="note" id="phHow"></div>
+    </div>
+  </section>
+
+  <section class="card" id="sports">
+    <h2><span id="sTitle">Esportes</span><span id="sDots" class="dots"></span></h2>
+    <div class="body" id="sBody"><div class="empty">Carregando…</div></div>
+  </section>
+
+  <section class="card" id="news">
+    <h2><span id="nTitle">Notícias</span><span id="nDots" class="dots"></span></h2>
+    <div class="body" id="nBody"><div class="empty">Carregando notícias…</div></div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="settings">
+  <div class="panel">
+    <h1 id="setTitle">Configurações</h1>
+    <div class="lead" id="setLead">Use as setas do controle para navegar e OK para escolher. Voltar fecha.</div>
+
+    <section id="phoneSec" class="hidden">
+      <div class="phone">
+        <div class="qr" id="qrBox"></div>
+        <div>
+          <label>Configure pelo celular</label>
+          <div class="phone-t">Aponte a câmera do celular para o código</div>
+          <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você escolhe cidade, times e notícias, cola o link do Google Drive e envia fotos da galeria.</div>
+          <div class="note mono" id="phoneUrl"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <label><span class="step">1</span>Sua cidade (previsão do tempo)</label>
+      <div class="cur" id="cityCur"></div>
+      <div class="row"><input id="cityInput" data-f placeholder="Digite outra cidade"><button data-f id="citySearch">Buscar</button></div>
+      <div class="list" id="cityList"></div>
+    </section>
+
+    <section>
+      <label><span class="step">2</span>Times que você acompanha · futebol e basquete (NBA)</label>
+      <div class="list mine" id="myTeams"></div>
+      <div class="row"><input id="teamInput" data-f placeholder="Ex.: Corinthians, Flamengo, Lakers"><button data-f id="teamSearch">Buscar</button></div>
+      <div class="list" id="teamList"></div>
+    </section>
+
+    <section>
+      <label><span class="step">3</span>Fórmula 1</label>
+      <div class="chips"><button data-f id="f1On">Acompanhar</button><button data-f id="f1Off">Não acompanhar</button></div>
+    </section>
+
+    <section>
+      <label>Fontes de notícias · escolha uma ou mais</label>
+      <div class="chips" id="newsChips"></div>
+    </section>
+
+    <section>
+      <label>Escurecer a tela à noite (23h às 6h)</label>
+      <div class="chips"><button data-f id="nightOn">Ligado</button><button data-f id="nightOff">Desligado</button></div>
+    </section>
+
+    <section>
+      <label>Fotos · pasta do Google Drive</label>
+      <div class="note" id="phInfo"></div>
+      <div class="cur" id="driveCur" style="margin-top:.8rem"></div>
+      <div class="row"><input id="driveInput" data-f placeholder="Cole o link da pasta compartilhada"><button data-f id="driveSave">Salvar</button></div>
+      <div class="row" style="margin-top:.6rem"><input id="driveKeyInput" data-f placeholder="Chave da API do Google (opcional)"><button data-f id="driveKeySave">Salvar</button></div>
+    </section>
+
+    <button data-f class="primary" id="closeBtn">Concluir</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Lista de fotos para usar no computador (opcional). No app do Fire Stick as fotos são lidas da pasta automaticamente. -->
+<script src="qrcode.js"></script>
+<script src="config.js"></script>
+<script src="fotos/lista.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var store = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+function cacheSet(k, d){ store.set("painel.cache." + k, d); }
+function cacheGet(k){ return store.get("painel.cache." + k, null); }
+var IS_APP = !!(window.PainelAndroid);
+
+/* ---------- Configurações ---------- */
+var NEWS = {
+  g1:    { name: "g1",            url: "https://g1.globo.com/rss/g1/" },
+  g1sp:  { name: "g1 São Paulo",  url: "https://g1.globo.com/rss/g1/sao-paulo/" },
+  ge:    { name: "ge (esportes)", url: "https://ge.globo.com/rss/ge/" },
+  folha: { name: "Folha",         url: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml" },
+  bbc:   { name: "BBC Brasil",    url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
+  cnn:   { name: "CNN Brasil",    url: "https://www.cnnbrasil.com.br/feed/" },
+  uol:   { name: "UOL",           url: "https://rss.uol.com.br/feed/noticias.xml" },
+  abr:   { name: "Agência Brasil", url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml" },
+  tec:   { name: "TecMundo",      url: "https://rss.tecmundo.com.br/feed" }
+};
+var MAX_TEAMS = 5;
+var DEFAULTS = {
+  city: { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 },
+  teams: [], f1: true, news: ["g1"], night: true, onboarded: false
+};
+var CFG = window.PAINEL_CONFIG || {};
+DEFAULTS.driveFolder = CFG.driveFolder || ""; DEFAULTS.driveKey = CFG.driveKey || "";
+var S = Object.assign({}, DEFAULTS, store.get("painel.settings", {}));
+if (!S.driveFolder && CFG.driveFolder) S.driveFolder = CFG.driveFolder;
+if (!S.driveKey && CFG.driveKey) S.driveKey = CFG.driveKey;
+if (!Array.isArray(S.news)) S.news = [S.news || "g1"];
+if (S.team && !S.teams.length && S.team.id){ S.team.sport = S.team.sport || "Soccer"; S.teams = [S.team]; }
+delete S.team;
+function saveSettings(){
+  store.set("painel.settings", S);
+  if (IS_APP && window.PainelAndroid.saveSettings){ try { window.PainelAndroid.saveSettings(JSON.stringify(S)); } catch(e){} }
+}
+
+/* ---------- Rede ---------- */
+function fetchRaw(url, ms){
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, ms || 12000);
+  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){
+    clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r;
+  }, function(e){ clearTimeout(timer); throw e; });
+}
+function fetchJSON(url){ return fetchRaw(url).then(function(r){ return r.json(); }); }
+function fetchText(url){ return fetchRaw(url).then(function(r){ return r.text(); }); }
+function settle(p){ return p.then(function(v){ return v; }, function(){ return null; }); }
+
+/* ---------- Formatação ---------- */
+var fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+var fmtPct = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function hhmm(d){ return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function wkShort(d){ return new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(d).replace(".", ""); }
+function ddmm(d){ return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+function parseDate(s){
+  if (!s) return null;
+  var d = new Date(s);
+  if (isNaN(d)) d = new Date(String(s).replace(" ", "T") + "Z");
+  return isNaN(d) ? null : d;
+}
+function dayDiff(d){ return Math.round((new Date(d).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 864e5); }
+function whenLabel(d){
+  var n = dayDiff(d);
+  if (d.getTime() <= Date.now()) return "Em andamento";
+  if (n === 0) return "Hoje, " + hhmm(d);
+  if (n === 1) return "Amanhã, " + hhmm(d);
+  return cap(wkShort(d)) + " " + ddmm(d) + ", " + hhmm(d);
+}
+function ago(d){
+  if (!d) return "";
+  var m = Math.round((Date.now() - d.getTime()) / 60000);
+  if (m < 1) return "agora";
+  if (m < 60) return "há " + m + " min";
+  var h = Math.round(m / 60);
+  if (h < 24) return "há " + h + " h";
+  return h < 48 ? "ontem" : ddmm(d);
+}
+function updatedLabel(el, d){ $(el).textContent = d ? "atualizado " + hhmm(d) : ""; }
+function dots(n, on){ if (n < 2) return ""; var s = ""; for (var i = 0; i < n; i++) s += '<i class="' + (i === on ? "on" : "") + '"></i>'; return s; }
+
+/* ---------- Relógio ---------- */
+function tickClock(){
+  var now = new Date(), h = now.getHours();
+  $("#time").innerHTML = hhmm(now) + "<small>" + pad(now.getSeconds()) + "</small>";
+  $("#date").textContent = cap(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(now));
+  $("#greet").textContent = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
+}
+
+/* ---------- Ícones do tempo ---------- */
+var C_SUN = "#f5b544", C_CLOUD = "#c9d3df", C_DARK = "#8995a6", C_RAIN = "#6cb6ff";
+var CLOUD = "M19 48h28a11 11 0 0 0 1-22 15 15 0 0 0-29-3 12.5 12.5 0 0 0 0 25z";
+function sunSvg(cx, cy, r){
+  var rays = "";
+  for (var i = 0; i < 8; i++){
+    var a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 4), y1 = cy + Math.sin(a) * (r + 4), x2 = cx + Math.cos(a) * (r + 9), y2 = cy + Math.sin(a) * (r + 9);
+    rays += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + C_SUN + '" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  return rays + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + C_SUN + '"/>';
+}
+var MOON = '<path d="M40 12a20 20 0 1 0 14 30A17 17 0 0 1 40 12z" fill="#e6dcb8"/>';
+function kind(code){
+  if (code <= 1) return "clear";
+  if (code === 2) return "partly";
+  if (code === 3) return "cloud";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  return "rain";
+}
+function icon(code, isDay){
+  var k = kind(code), s = '<svg viewBox="0 0 64 64" aria-hidden="true">';
+  if (k === "clear") s += isDay ? sunSvg(32, 32, 12) : MOON;
+  else if (k === "partly") s += (isDay ? sunSvg(22, 22, 9) : '<path d="M28 6a14 14 0 1 0 10 21A12 12 0 0 1 28 6z" fill="#e6dcb8"/>') + '<path d="' + CLOUD + '" fill="' + C_CLOUD + '" transform="translate(4 6) scale(.9)"/>';
+  else if (k === "cloud") s += '<path d="' + CLOUD + '" fill="' + C_DARK + '" transform="translate(10 -4) scale(.75)"/><path d="' + CLOUD + '" fill="' + C_CLOUD + '" transform="translate(0 4)"/>';
+  else if (k === "fog") s += '<path d="' + CLOUD + '" fill="' + C_DARK + '" transform="translate(0 -8)"/><g stroke="' + C_CLOUD + '" stroke-width="3.5" stroke-linecap="round"><line x1="10" y1="48" x2="54" y2="48"/><line x1="16" y1="56" x2="48" y2="56"/></g>';
+  else {
+    s += '<path d="' + CLOUD + '" fill="' + (k === "storm" ? C_DARK : C_CLOUD) + '" transform="translate(0 -8)"/>';
+    if (k === "rain") s += '<g stroke="' + C_RAIN + '" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="46" x2="19" y2="56"/><line x1="33" y1="46" x2="30" y2="56"/><line x1="44" y1="46" x2="41" y2="56"/></g>';
+    if (k === "snow") s += '<g fill="#e8f0fa"><circle cx="21" cy="50" r="3"/><circle cx="33" cy="55" r="3"/><circle cx="45" cy="50" r="3"/></g>';
+    if (k === "storm") s += '<path d="M34 40l-9 13h7l-4 10 12-15h-7l5-8z" fill="' + C_SUN + '"/>';
+  }
+  return s + "</svg>";
+}
+var DESC = {0:"Céu limpo",1:"Predomínio de sol",2:"Parcialmente nublado",3:"Nublado",45:"Neblina",48:"Neblina",51:"Garoa fraca",53:"Garoa",55:"Garoa forte",56:"Garoa congelante",57:"Garoa congelante",61:"Chuva fraca",63:"Chuva",65:"Chuva forte",66:"Chuva congelante",67:"Chuva congelante",71:"Neve fraca",73:"Neve",75:"Neve forte",77:"Neve",80:"Pancadas fracas",81:"Pancadas de chuva",82:"Pancadas fortes",85:"Neve",86:"Neve forte",95:"Trovoadas",96:"Trovoadas com granizo",99:"Trovoadas com granizo"};
+
+/* ---------- Tempo ---------- */
+function weatherKey(){ return "weather:" + S.city.lat + "," + S.city.lon; }
+function loadWeather(){
+  $("#wTitle").textContent = "Tempo · " + S.city.name;
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + S.city.lat + "&longitude=" + S.city.lon +
+    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5";
+  return fetchJSON(url).then(function(d){
+    d._at = Date.now(); cacheSet(weatherKey(), d); renderWeather(d);
+  }).catch(function(){
+    var c = cacheGet(weatherKey());
+    if (c) renderWeather(c); else $("#wBody").innerHTML = '<div class="empty">Previsão indisponível no momento</div>';
+  });
+}
+function renderWeather(d){
+  var c = d.current, dl = d.daily;
+  var html = '<div class="w-now"><div class="w-icon">' + icon(c.weather_code, c.is_day) + '</div>' +
+    '<div><div class="w-temp num">' + Math.round(c.temperature_2m) + '°</div><div class="w-desc">' + (DESC[c.weather_code] || "") + '</div></div>' +
+    '<div class="w-meta"><div>Máx/mín <b class="num">' + Math.round(dl.temperature_2m_max[0]) + '° / ' + Math.round(dl.temperature_2m_min[0]) + '°</b></div>' +
+    '<div>Sensação <b class="num">' + Math.round(c.apparent_temperature) + '°</b></div>' +
+    '<div>Umidade <b class="num">' + Math.round(c.relative_humidity_2m) + '%</b></div>' +
+    '<div>Chuva hoje <b class="num">' + (dl.precipitation_probability_max[0] == null ? "–" : dl.precipitation_probability_max[0] + "%") + '</b></div></div></div>' +
+    '<div class="w-days">';
+  for (var i = 1; i < Math.min(5, dl.time.length); i++){
+    var day = new Date(dl.time[i] + "T12:00:00");
+    var p = dl.precipitation_probability_max[i];
+    html += '<div class="w-day"><div class="d">' + (i === 1 ? "amanhã" : wkShort(day)) + '</div>' + icon(dl.weather_code[i], 1) +
+      '<div class="t num"><b>' + Math.round(dl.temperature_2m_max[i]) + '°</b> <span>' + Math.round(dl.temperature_2m_min[i]) + '°</span></div>' +
+      '<div class="r num">' + (p == null ? "&nbsp;" : "☂ " + p + "%") + '</div></div>';
+  }
+  $("#wBody").innerHTML = html + "</div>";
+  updatedLabel("#wUpd", d._at ? new Date(d._at) : null);
+}
+
+/* ---------- Câmbio ---------- */
+var FX = null, FXH = {};
+function loadFx(){
+  return fetchJSON("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL").then(function(d){
+    d._at = Date.now(); FX = d; cacheSet("fx", d);
+  }).catch(function(){ FX = FX || cacheGet("fx"); }).then(renderFx);
+}
+function loadFxHist(){
+  return Promise.all(["USD", "EUR"].map(function(c){
+    return fetchJSON("https://economia.awesomeapi.com.br/json/daily/" + c + "-BRL/15").then(function(a){
+      FXH[c] = a.map(function(x){ return +x.bid; }).filter(function(v){ return v > 0; }).reverse();
+    }).catch(function(){});
+  })).then(function(){ cacheSet("fxh", FXH); renderFx(); });
+}
+function spark(vals, cls){
+  if (!vals || vals.length < 2) return "";
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), rng = max - min || 1;
+  var pts = vals.map(function(v, i){ return (i / (vals.length - 1) * 100).toFixed(2) + "," + (28 - (v - min) / rng * 26).toFixed(2); }).join(" ");
+  var col = cls === "up" ? "var(--up)" : cls === "down" ? "var(--down)" : "var(--muted)";
+  return '<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+}
+function renderFx(){
+  if (!FX){ $("#fxBody").innerHTML = '<div class="empty">Cotações indisponíveis no momento</div>'; return; }
+  var html = "";
+  [["USD", "Dólar", FX.USDBRL], ["EUR", "Euro", FX.EURBRL]].forEach(function(r){
+    var q = r[2]; if (!q) return;
+    var v = +q.bid, pct = +q.pctChange, cls = pct > 0.005 ? "up" : pct < -0.005 ? "down" : "flat";
+    var arrow = cls === "up" ? "▲" : cls === "down" ? "▼" : "•";
+    var hist = (FXH[r[0]] || []).slice();
+    if (hist.length) hist[hist.length - 1] = v;
+    html += '<div class="fx"><div class="fx-top"><div class="fx-name"><b>' + r[0] + '</b>' + r[1] + '</div>' +
+      '<div class="fx-chg num ' + cls + '">' + arrow + " " + fmtPct.format(Math.abs(pct)) + '%</div></div>' +
+      '<div class="fx-row"><div class="fx-val num">' + fmtBRL.format(v) + '</div>' + spark(hist, cls) + '</div></div>';
+  });
+  $("#fxBody").innerHTML = html;
+  updatedLabel("#fxUpd", FX._at ? new Date(FX._at) : null);
+}
+
+/* ---------- Fotos (Google Drive, pasta do Fire Stick ou lista local) ---------- */
+var PHOTOS = [], PHOTO_SIG = "", photoIdx = -1, photoLayer = 0, DRIVE_STATUS = "";
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function driveFolderId(v){
+  v = String(v || "").trim();
+  var m = v.match(/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/);
+  if (m) return m[1];
+  return /^[\w-]{10,}$/.test(v) ? v : "";
+}
+function driveViaApi(id, key){
+  var all = [], page = "";
+  function next(){
+    var q = "'" + id + "' in parents and mimeType contains 'image/' and trashed = false";
+    var url = "https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=nextPageToken,files(id,name)&key=" + encodeURIComponent(key) +
+      "&q=" + encodeURIComponent(q) + (page ? "&pageToken=" + encodeURIComponent(page) : "");
+    return fetchJSON(url).then(function(d){
+      all = all.concat((d.files || []).map(function(f){ return f.id; }));
+      page = d.nextPageToken;
+      return page && all.length < 3000 ? next() : all;
+    });
+  }
+  return next();
+}
+function driveViaEmbed(id){
+  var u = "https://drive.google.com/embeddedfolderview?id=" + id;
+  function parse(html){
+    var re = /id="entry-([\w-]{10,})"[\s\S]*?class="flip-entry-title">([^<]*)</g, m, out = [];
+    while ((m = re.exec(html))) if (/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(m[2].trim())) out.push(m[1]);
+    return out;
+  }
+  return fetchText(u).then(parse).catch(function(){
+    return fetchText("https://api.allorigins.win/raw?url=" + encodeURIComponent(u)).then(parse);
+  });
+}
+function loadDrive(){
+  var id = driveFolderId(S.driveFolder);
+  if (!id){ DRIVE_STATUS = ""; return Promise.resolve([]); }
+  var key = String(S.driveKey || "").trim();
+  return (key ? driveViaApi(id, key) : driveViaEmbed(id)).then(function(ids){
+    cacheSet("drive:" + id, ids);
+    DRIVE_STATUS = ids.length ? ids.length + " foto(s) na pasta do Google Drive."
+      : "A pasta do Drive está vazia ou não está compartilhada como “Qualquer pessoa com o link”.";
+    return ids;
+  }).catch(function(){
+    var c = cacheGet("drive:" + id) || [];
+    DRIVE_STATUS = "Não consegui ler a pasta do Drive agora" + (c.length ? " (mostrando as últimas " + c.length + " fotos)." : ".") +
+      (key ? " Confira a chave da API." : " Se continuar, use uma chave da API do Google.");
+    return c;
+  }).then(function(ids){ return ids.map(function(f){ return "drive:" + f; }); });
+}
+function photoUrls(p){
+  if (p.indexOf("drive:") === 0){
+    var f = p.slice(6);
+    return ["https://drive.google.com/thumbnail?id=" + f + "&sz=w1920", "https://lh3.googleusercontent.com/d/" + f + "=w1920"];
+  }
+  return [p];
+}
+function photoHelp(){
+  if (IS_APP) return "Envie fotos pelo celular (aperte <b>OK</b> e leia o QR code) ou use uma pasta do Google Drive compartilhada como <b>“Qualquer pessoa com o link”</b>.";
+  return "Crie uma pasta no Google Drive, coloque as fotos nela, compartilhe como <b>“Qualquer pessoa com o link”</b> e cole o link abaixo. Fotos novas aparecem sozinhas em até 10 minutos.";
+}
+function loadPhotos(){
+  var local = [];
+  try { if (IS_APP && window.PainelAndroid.listPhotos) local = JSON.parse(window.PainelAndroid.listPhotos()) || []; } catch(e){}
+  if (window.PAINEL_FOTOS && window.PAINEL_FOTOS.length){
+    local = local.concat(window.PAINEL_FOTOS.map(function(n){ return /^(https?:|file:|content:|data:)/.test(n) ? n : "fotos/" + n; }));
+  }
+  return loadDrive().then(function(drive){
+    var list = local.concat(drive), sig = list.slice().sort().join("|");
+    var changed = sig !== PHOTO_SIG;
+    if (changed){
+      var cur = PHOTOS[photoIdx];
+      PHOTO_SIG = sig; PHOTOS = shuffle(list.slice()); photoIdx = -1;
+      if (cur){ var i = PHOTOS.indexOf(cur); if (i >= 0){ PHOTOS.splice(i, 1); PHOTOS.unshift(cur); photoIdx = 0; } }
+    }
+    $("#phEmpty").classList.toggle("hidden", PHOTOS.length > 0);
+    var pi = phoneInfo();
+    $("#phHow").innerHTML = pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Enviar fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp();
+    renderPhotoInfo();
+    if (changed && PHOTOS.length && photoIdx < 0) nextPhoto();
+  });
+}
+function renderPhotoInfo(){
+  var el = $("#phInfo"); if (!el) return;
+  el.innerHTML = (DRIVE_STATUS ? "<b>" + esc(DRIVE_STATUS) + "</b><br>" : (PHOTOS.length ? "<b>" + PHOTOS.length + " foto(s).</b><br>" : "")) + photoHelp();
+}
+function nextPhoto(){
+  if (!PHOTOS.length) return;
+  photoIdx = (photoIdx + 1) % PHOTOS.length;
+  var p = PHOTOS[photoIdx], urls = photoUrls(p), k = 0;
+  function attempt(){
+    var src = urls[k], img = new Image();
+    img.onload = function(){
+      photoLayer = 1 - photoLayer;
+      var show = $("#ph" + photoLayer), hide = $("#ph" + (1 - photoLayer));
+      show.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      show.classList.add("show"); hide.classList.remove("show");
+    };
+    img.onerror = function(){
+      k++; if (k < urls.length) return attempt();
+      var i = PHOTOS.indexOf(p); if (i >= 0){ PHOTOS.splice(i, 1); if (i <= photoIdx) photoIdx--; }
+      if (!PHOTOS.length){ $("#phEmpty").classList.remove("hidden"); return; }
+      setTimeout(nextPhoto, 300);
+    };
+    img.src = src;
+  }
+  attempt();
+}
+
+/* ---------- Times (ESPN) ---------- */
+var ESPN = "https://site.web.api.espn.com/apis/";
+var SPORT_PT = { soccer: "Futebol", basketball: "Basquete" };
+var LEAGUE_PT = {"bra.1":"Brasileirão Série A","bra.2":"Brasileirão Série B","bra.3":"Brasileirão Série C","bra.copa_do_brazil":"Copa do Brasil",
+  "bra.camp.paulista":"Paulistão","bra.camp.carioca":"Carioca","bra.camp.mineiro":"Mineiro","bra.camp.gaucho":"Gauchão",
+  "conmebol.libertadores":"Libertadores","conmebol.sudamericana":"Sul-Americana","eng.1":"Premier League","esp.1":"LaLiga",
+  "ita.1":"Serie A (Itália)","ger.1":"Bundesliga","fra.1":"Ligue 1","por.1":"Liga Portugal","ned.1":"Eredivisie","arg.1":"Liga Argentina",
+  "usa.1":"MLS","uefa.champions":"Champions League","uefa.europa":"Europa League","uefa.europa.conf":"Conference League",
+  "nba":"NBA","wnba":"WNBA","mens-college-basketball":"NCAA"};
+function leagueName(slug){ return LEAGUE_PT[slug] || String(slug || "").toUpperCase(); }
+function logoOf(x){ if (!x) return null; if (x.logos && x.logos.length) return x.logos[0].href; return x.logo || null; }
+var YOUTH = /\b(U-?\d{2}|S\d{2}|Sub-?\d{2}|AP)\b/i;
+function searchTeamsESPN(q){
+  return fetchJSON(ESPN + "common/v3/search?type=team&limit=25&query=" + encodeURIComponent(q)).then(function(d){
+    var seen = {}, items = (d.items || []).filter(function(x){
+      var k = x.id + ":" + x.sport;
+      if (!SPORT_PT[x.sport] || !x.id || seen[k]) return false; seen[k] = 1; return true;
+    });
+    var adult = items.filter(function(x){ return !YOUTH.test(x.displayName); });
+    return (adult.length ? adult : items).slice(0, 8).map(function(x){
+      return { src: "espn", id: String(x.id), name: x.displayName, sport: x.sport, league: x.defaultLeagueSlug || x.league, logo: logoOf(x) };
+    });
+  });
+}
+function scheduleLeagues(t){
+  if (t.sport === "basketball") return [t.league];
+  var L = [t.league], p = String(t.league || "").split(".")[0], m = new Date().getMonth();
+  if (p === "bra"){
+    L.push("conmebol.libertadores", "conmebol.sudamericana", "bra.copa_do_brazil");
+    if (m <= 3) L.push("bra.camp.paulista", "bra.camp.carioca", "bra.camp.mineiro", "bra.camp.gaucho");
+  } else if (p === "arg") L.push("conmebol.libertadores", "conmebol.sudamericana");
+  else if (/^(eng|esp|ita|ger|fra|por|ned)$/.test(p)) L.push("uefa.champions", "uefa.europa", "uefa.europa.conf");
+  return L.filter(function(v, i, a){ return v && a.indexOf(v) === i; });
+}
+function scoreOf(c){
+  var s = c && c.score; if (s == null) return null;
+  if (typeof s === "object") s = s.displayValue != null ? s.displayValue : s.value;
+  return s === "" || s == null ? null : String(s);
+}
+function normEvent(e, slug, sport){
+  var c = e.competitions && e.competitions[0]; if (!c) return null;
+  var h = null, a = null;
+  (c.competitors || []).forEach(function(x){
+    var t = x.team || {};
+    var o = { id: String(t.id), name: (sport === "basketball" ? t.shortDisplayName : t.displayName) || t.displayName || "?", logo: logoOf(t), score: scoreOf(x) };
+    if (x.homeAway === "home") h = o; else a = o;
+  });
+  if (!h || !a || !e.date) return null;
+  var st = ((c.status || e.status || {}).type) || {};
+  return { id: String(e.id), date: e.date, home: h, away: a, state: st.state || (st.completed ? "post" : "pre"), detail: st.shortDetail || "", league: leagueName(slug) };
+}
+var TEAMDATA = {};
+function loadTeam(team){
+  var ev = {}, sp = team.sport === "basketball" ? "basketball" : "soccer";
+  return Promise.all(scheduleLeagues(team).map(function(slug){
+    return settle(fetchJSON(ESPN + "site/v2/sports/" + sp + "/" + slug + "/teams/" + team.id + "/schedule")).then(function(d){
+      ((d && d.events) || []).forEach(function(e){ var n = normEvent(e, slug, sp); if (n) ev[n.id] = n; });
+    });
+  })).then(function(){
+    var list = Object.keys(ev).map(function(k){ return ev[k]; });
+    if (list.length){ TEAMDATA[team.id] = { events: list, at: Date.now() }; cacheSet("team2:" + team.id, TEAMDATA[team.id]); }
+    else if (!TEAMDATA[team.id]) TEAMDATA[team.id] = cacheGet("team2:" + team.id) || { events: [], at: null };
+    renderSports();
+  });
+}
+/* Times salvos na versão anterior (outra fonte): procura de novo na ESPN pelo nome */
+function migrateTeams(){
+  var old = S.teams.filter(function(t){ return t.src !== "espn"; });
+  if (!old.length) return Promise.resolve();
+  S.teams = S.teams.filter(function(t){ return t.src === "espn"; });
+  return Promise.all(old.map(function(t){
+    var sport = String(t.sport || "").toLowerCase();
+    return settle(searchTeamsESPN(t.name)).then(function(list){
+      var m = (list || []).filter(function(x){ return x.sport === sport; })[0];
+      if (m && !S.teams.some(function(x){ return x.id === m.id; })) S.teams.push(m);
+    });
+  })).then(function(){ saveSettings(); });
+}
+function badgeImg(url, name, cls){
+  var ini = esc((name || "?").replace(/^(EC|SC|SE|CR|CA|FC)\s+/i, "").slice(0, 2).toUpperCase());
+  if (!url) return '<div class="badge ' + cls + ' ph">' + ini + '</div>';
+  return '<img class="badge ' + cls + '" src="' + esc(url) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;badge ' + cls + ' ph&quot;>' + ini + '</div>\'">';
+}
+function teamSlide(team){
+  var pack = TEAMDATA[team.id], id = team.id, now = Date.now();
+  var html = '<div class="t-head">' + badgeImg(team.logo, team.name, "") +
+    '<div><div class="t-name">' + esc(team.name) + '<span class="sport">' + (SPORT_PT[team.sport] || "") + '</span></div><div class="t-league">' + esc(leagueName(team.league)) + '</div></div></div>';
+  if (!pack) return html + '<div class="empty">Carregando jogos…</div>';
+  var evs = pack.events.map(function(e){ return { e: e, d: new Date(e.date) }; }).filter(function(x){ return !isNaN(x.d); });
+  var live = evs.filter(function(x){ return x.e.state === "in"; })[0];
+  var next = live || evs.filter(function(x){ return x.e.state === "pre" && x.d.getTime() > now - 3 * 3600e3; }).sort(function(a, b){ return a.d - b.d; })[0];
+  var past = evs.filter(function(x){ return x.e.state === "post" && x.e.home.score != null && x.e.away.score != null; }).sort(function(a, b){ return b.d - a.d; }).slice(0, 4);
+  html += '<div class="sub">' + (live ? "Ao vivo" : "Próximo jogo") + '</div>';
+  if (next){
+    var e = next.e, n = dayDiff(next.d);
+    var mid = live ? '<div class="vs live num">' + esc(e.home.score || "0") + " x " + esc(e.away.score || "0") + '</div>' : '<div class="vs">x</div>';
+    var when = live ? "Ao vivo" + (e.detail ? " · " + esc(e.detail) : "") : whenLabel(next.d);
+    html += '<div class="next"><div class="match">' +
+      '<div class="side">' + badgeImg(e.home.logo, e.home.name, "sm") + '<span>' + esc(e.home.name) + '</span></div>' + mid +
+      '<div class="side">' + badgeImg(e.away.logo, e.away.name, "sm") + '<span>' + esc(e.away.name) + '</span></div></div>' +
+      '<div class="m-info"><span class="m-when">' + when + '</span><span class="muted">' + esc(e.league) + (!live && n > 1 ? " · em " + n + " dias" : "") + '</span></div></div>';
+  } else {
+    html += '<div class="next muted">Nenhum jogo agendado no momento' + (past.length && now - past[0].d.getTime() < 20 * 864e5 ? " (temporada pode ter terminado)" : "") + '</div>';
+  }
+  if (past.length){
+    html += '<div class="sub">Últimos resultados</div><ul class="res">';
+    past.forEach(function(x){
+      var e = x.e, hs = +e.home.score, as = +e.away.score, home = e.home.id === id;
+      var mine = home ? hs : as, theirs = home ? as : hs, r = mine > theirs ? "V" : mine < theirs ? "D" : "E";
+      html += '<li><span class="pill ' + r + '">' + r + '</span><span class="txt">' + esc(e.home.name) + ' <b class="num">' + hs + ' x ' + as + '</b> ' + esc(e.away.name) + (/pen/i.test(e.detail) ? ' <span class="muted">(pên.)</span>' : "") + '</span><span class="dt num">' + ddmm(x.d) + '</span></li>';
+    });
+    html += "</ul>";
+  } else if (!next){
+    html += '<div class="empty">Não consegui buscar os jogos agora.<br>Tento de novo em alguns minutos.</div>';
+  }
+  return html;
+}
+/* Em dia de jogo, atualiza a cada 2 minutos */
+function liveRefresh(){
+  var now = Date.now();
+  S.teams.forEach(function(t){
+    var p = TEAMDATA[t.id]; if (!p) return;
+    var hot = p.events.some(function(e){ var d = new Date(e.date).getTime(); return e.state === "in" || (e.state === "pre" && d < now + 10 * 60e3 && d > now - 4 * 3600e3); });
+    if (hot) loadTeam(t);
+  });
+}
+
+/* ---------- Fórmula 1 (Jolpica / Ergast) ---------- */
+var F1D = null;
+var GP_PT = {"Australian":"da Austrália","Chinese":"da China","Japanese":"do Japão","Bahrain":"do Bahrein","Saudi Arabian":"da Arábia Saudita","Miami":"de Miami","Emilia Romagna":"da Emília-Romanha","Monaco":"de Mônaco","Spanish":"da Espanha","Barcelona-Catalunya":"de Barcelona","Canadian":"do Canadá","Austrian":"da Áustria","British":"da Inglaterra","Belgian":"da Bélgica","Hungarian":"da Hungria","Dutch":"da Holanda","Italian":"da Itália","Azerbaijan":"do Azerbaijão","Singapore":"de Singapura","United States":"dos Estados Unidos","Mexico City":"da Cidade do México","São Paulo":"de São Paulo","Las Vegas":"de Las Vegas","Qatar":"do Catar","Abu Dhabi":"de Abu Dhabi","Madrid":"de Madri"};
+function gpNameFix(n){ var base = String(n || "").replace(/\s*Grand Prix$/i, ""); return "GP " + (GP_PT[base] || base); }
+function shortDriver(d){ return (d.givenName ? d.givenName.charAt(0) + ". " : "") + d.familyName; }
+function loadF1(){
+  if (!S.f1) return Promise.resolve();
+  var base = "https://api.jolpi.ca/ergast/f1/current";
+  return Promise.all([
+    settle(fetchJSON(base + "/next.json")),
+    settle(fetchJSON(base + "/last/results.json")),
+    settle(fetchJSON(base + "/driverStandings.json"))
+  ]).then(function(r){
+    if (!r[0] && !r[1] && !r[2]){ F1D = F1D || cacheGet("f1"); renderSports(); return; }
+    function races(x){ return x && x.MRData && x.MRData.RaceTable ? x.MRData.RaceTable.Races || [] : []; }
+    var lists = r[2] && r[2].MRData && r[2].MRData.StandingsTable ? r[2].MRData.StandingsTable.StandingsLists || [] : [];
+    F1D = { next: races(r[0])[0] || null, last: races(r[1])[0] || null, standings: lists[0] || null, at: Date.now() };
+    cacheSet("f1", F1D); renderSports();
+  });
+}
+function f1Slide(){
+  var html = '<div class="t-head"><div class="badge ph f1">F1</div><div><div class="t-name">Fórmula 1</div><div class="t-league">';
+  if (!F1D) return html + '</div></div></div><div class="empty">Carregando dados da F1…</div>';
+  var st = F1D.standings, nx = F1D.next, ls = F1D.last;
+  var season = (nx && nx.season) || (ls && ls.season) || (st && st.season) || "";
+  html += "Temporada " + esc(season) + (nx ? " · etapa " + esc(nx.round) : "") + '</div></div></div>';
+  html += '<div class="sub">Próxima corrida</div>';
+  if (nx){
+    var rd = new Date(nx.date + "T" + (nx.time || "12:00:00Z"));
+    var q = nx.Qualifying && nx.Qualifying.date ? new Date(nx.Qualifying.date + "T" + (nx.Qualifying.time || "12:00:00Z")) : null;
+    var loc = nx.Circuit ? [nx.Circuit.circuitName, nx.Circuit.Location && nx.Circuit.Location.locality].filter(Boolean).join(" · ") : "";
+    html += '<div class="next"><div class="race">' + esc(gpNameFix(nx.raceName)) + '</div><div class="muted" style="margin-top:.2rem">' + esc(loc) + '</div>' +
+      '<div class="m-info"><span class="m-when">Corrida: ' + whenLabel(rd) + '</span>' + (q ? '<span class="muted">Classif.: ' + cap(wkShort(q)) + " " + hhmm(q) + '</span>' : "") + '</div></div>';
+  } else {
+    var champ = st && st.DriverStandings && st.DriverStandings[0];
+    html += '<div class="next"><div class="race">Temporada encerrada</div>' + (champ ? '<div class="muted" style="margin-top:.2rem">Campeão: ' + esc(champ.Driver.givenName + " " + champ.Driver.familyName) + '</div>' : "") + '</div>';
+  }
+  html += '<div class="cols"><div><div class="sub">Pódio · ' + (ls ? esc(gpNameFix(ls.raceName).replace(/^GP (da |do |de |dos )?/, "")) : "último GP") + '</div><ul class="res">';
+  ((ls && ls.Results) || []).slice(0, 3).forEach(function(x, i){
+    html += '<li><span class="pill p' + (i + 1) + '">' + (i + 1) + '</span><span class="txt">' + esc(shortDriver(x.Driver)) + ' <span class="muted">' + esc(x.Constructor ? x.Constructor.name : "") + '</span></span></li>';
+  });
+  html += '</ul></div><div><div class="sub">Campeonato</div><ul class="res">';
+  ((st && st.DriverStandings) || []).slice(0, 5).forEach(function(x){
+    html += '<li><span class="pill p">' + esc(x.position) + '</span><span class="txt">' + esc(shortDriver(x.Driver)) + '</span><span class="pts num">' + esc(x.points) + '</span></li>';
+  });
+  return html + "</ul></div></div>";
+}
+
+/* ---------- Carrossel de esportes ---------- */
+var sportIdx = 0, sportTimer = null;
+function slides(){ var s = S.teams.map(function(t){ return { type: "team", team: t }; }); if (S.f1) s.push({ type: "f1" }); return s; }
+function renderSports(){
+  var sl = slides();
+  if (!sl.length){
+    $("#sBody").innerHTML = '<div class="empty">Nenhum time escolhido.<br>Aperte OK para escolher seus times e ligar a F1.</div>';
+    $("#sDots").innerHTML = ""; return;
+  }
+  if (sportIdx >= sl.length) sportIdx = 0;
+  var cur = sl[sportIdx];
+  $("#sBody").innerHTML = '<div class="s-slide">' + (cur.type === "f1" ? f1Slide() : teamSlide(cur.team)) + "</div>";
+  $("#sDots").innerHTML = dots(sl.length, sportIdx);
+}
+function stepSports(dir){
+  var n = slides().length; if (n < 2) return;
+  sportIdx = (sportIdx + dir + n) % n; renderSports();
+  clearInterval(sportTimer); sportTimer = setInterval(function(){ stepSports(1); }, 15e3);
+}
+function loadAllSports(){
+  S.teams.forEach(function(t){ if (!TEAMDATA[t.id]){ var c = cacheGet("team2:" + t.id); if (c) TEAMDATA[t.id] = c; } });
+  if (S.f1 && !F1D) F1D = cacheGet("f1");
+  renderSports();
+  return Promise.all(S.teams.map(loadTeam).concat([loadF1()]));
+}
+
+/* ---------- Notícias ---------- */
+var NEWS_ITEMS = [], newsPage = 0, PAGE = 6;
+function stripTags(s){ var d = document.createElement("div"); d.innerHTML = s; return (d.textContent || "").trim(); }
+function parseFeed(xml){
+  var doc = new DOMParser().parseFromString(xml, "text/xml");
+  function t(el, tag){ var n = el.getElementsByTagName(tag)[0]; return n ? n.textContent.trim() : ""; }
+  var out = [], items = doc.getElementsByTagName("item"), i;
+  for (i = 0; i < items.length; i++) out.push({ title: t(items[i], "title"), date: t(items[i], "pubDate") || t(items[i], "dc:date") });
+  if (!out.length){
+    var en = doc.getElementsByTagName("entry");
+    for (i = 0; i < en.length; i++) out.push({ title: t(en[i], "title"), date: t(en[i], "updated") || t(en[i], "published") });
+  }
+  return out.map(function(x){ return { title: stripTags(x.title), date: x.date }; }).filter(function(x){ return x.title; });
+}
+function getFeed(url){
+  var attempts = [
+    function(){ return fetchText(url).then(parseFeed); },
+    function(){ return fetchText("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)).then(parseFeed); },
+    function(){ return fetchJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url)).then(function(d){
+      return (d.items || []).map(function(i){ return { title: stripTags(i.title || ""), date: i.pubDate }; });
+    }); }
+  ];
+  var i = 0;
+  function next(){
+    if (i >= attempts.length) return Promise.reject(new Error("feed indisponível"));
+    return attempts[i++]().then(function(items){ if (items && items.length) return items; return next(); }, next);
+  }
+  return next();
+}
+function newsSources(){ var l = (S.news || []).filter(function(k){ return NEWS[k]; }); return l.length ? l : ["g1"]; }
+function loadNews(){
+  var srcs = newsSources(), key = "news:" + srcs.join(",");
+  $("#nTitle").textContent = "Notícias · " + (srcs.length === 1 ? NEWS[srcs[0]].name : srcs.length + " fontes");
+  return Promise.all(srcs.map(function(k){
+    return settle(getFeed(NEWS[k].url)).then(function(items){
+      return (items || []).slice(0, 15).map(function(i){ return { title: i.title, date: i.date, src: NEWS[k].name }; });
+    });
+  })).then(function(lists){
+    var all = [], seen = {}, max = Math.max.apply(null, lists.map(function(l){ return l.length; }).concat([0]));
+    for (var i = 0; i < max; i++) lists.forEach(function(l){            /* intercala as fontes */
+      var n = l[i]; if (n && !seen[n.title.toLowerCase()]){ seen[n.title.toLowerCase()] = 1; all.push(n); }
+    });
+    if (all.length){ NEWS_ITEMS = all.slice(0, 24); cacheSet(key, NEWS_ITEMS); }
+    else NEWS_ITEMS = cacheGet(key) || [];
+    newsPage = 0; renderNews();
+  });
+}
+function renderNews(){
+  if (!NEWS_ITEMS.length){ $("#nBody").innerHTML = '<div class="empty">Notícias indisponíveis no momento</div>'; $("#nDots").innerHTML = ""; return; }
+  var pages = Math.ceil(NEWS_ITEMS.length / PAGE);
+  if (newsPage >= pages) newsPage = 0;
+  if (newsPage < 0) newsPage = pages - 1;
+  $("#nBody").innerHTML = '<ul class="n-list">' + NEWS_ITEMS.slice(newsPage * PAGE, newsPage * PAGE + PAGE).map(function(n){
+    return '<li><span class="n-time">' + (newsSources().length > 1 && n.src ? esc(n.src) + " · " : "") + ago(parseDate(n.date)) + '</span><span class="n-title">' + esc(n.title) + '</span></li>';
+  }).join("") + "</ul>";
+  $("#nDots").innerHTML = dots(pages, newsPage);
+}
+var newsTimer = null;
+function stepNews(dir){
+  if (NEWS_ITEMS.length <= PAGE) return;
+  newsPage += dir; renderNews();
+  clearInterval(newsTimer); newsTimer = setInterval(function(){ stepNews(1); }, 20e3);
+}
+
+/* ---------- Noite e proteção de tela ---------- */
+function applyNight(){ var h = new Date().getHours(); document.body.classList.toggle("night", !!S.night && (h >= 23 || h < 6)); }
+function shiftGrid(){ var x = Math.round(Math.random() * 8 - 4), y = Math.round(Math.random() * 8 - 4); $("#grid").style.transform = "translate(" + x + "px," + y + "px)"; }
+
+/* ---------- Configurações / boas-vindas ---------- */
+var settingsEl = $("#settings");
+function isOpen(){ return !settingsEl.classList.contains("hidden"); }
+function bindAll(sel, fn){ [].forEach.call(document.querySelectorAll(sel), fn); }
+var PHONE = null;
+function phoneInfo(){
+  if (!IS_APP || !window.PainelAndroid.serverInfo) return null;
+  try { var i = JSON.parse(window.PainelAndroid.serverInfo()); return i && i.url ? i : null; } catch(e){ return null; }
+}
+function qrSvg(text){
+  try { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ return ""; }
+}
+function renderPhone(){
+  PHONE = phoneInfo();
+  $("#phoneSec").classList.toggle("hidden", !PHONE);
+  if (PHONE){ $("#qrBox").innerHTML = qrSvg(PHONE.url); $("#phoneUrl").textContent = PHONE.url; }
+}
+function renderSettings(){
+  var first = !S.onboarded;
+  renderPhone();
+  $("#setTitle").textContent = first ? "Bem-vindo ao Painel da Casa" : "Configurações";
+  $("#setLead").textContent = first
+    ? (PHONE ? "O jeito mais fácil é pelo celular: leia o código abaixo. Se preferir, dá para configurar aqui mesmo com o controle." : "Escolha sua cidade e os times que quer acompanhar. Dá para mudar tudo depois apertando OK no controle.")
+    : "Use as setas do controle para navegar e OK para escolher. Voltar fecha.";
+  $("#closeBtn").textContent = first ? "Começar" : "Concluir";
+  $("#cityCur").textContent = S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "");
+
+  $("#myTeams").innerHTML = S.teams.length ? S.teams.map(function(t, i){
+    return '<button data-f data-rm="' + i + '">' + badgeImg(t.logo, t.name, "xs") + esc(t.name) + ' <span class="muted">' + (SPORT_PT[t.sport] || "") + " · " + esc(leagueName(t.league)) + '</span><span class="x">✕ remover</span></button>';
+  }).join("") : '<div class="note">Nenhum time ainda. Busque abaixo (até ' + MAX_TEAMS + ').</div>';
+  bindAll("#myTeams [data-rm]", function(b){
+    b.onclick = function(){
+      var t = S.teams.splice(+b.getAttribute("data-rm"), 1)[0];
+      if (t) delete TEAMDATA[t.id];
+      saveSettings(); renderSettings(); renderSports(); $("#teamInput").focus();
+    };
+  });
+
+  var did = driveFolderId(S.driveFolder);
+  $("#driveCur").innerHTML = did ? "Pasta: <span class=\"muted\">" + esc(did.slice(0, 8)) + "…" + esc(did.slice(-4)) + "</span>" + (S.driveKey ? ' · <span class="muted">com chave</span>' : "") : "Nenhuma pasta configurada";
+  renderPhotoInfo();
+  $("#f1On").className = S.f1 ? "on" : ""; $("#f1Off").className = S.f1 ? "" : "on";
+  $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
+  $("#newsChips").innerHTML = Object.keys(NEWS).map(function(k){
+    var on = S.news.indexOf(k) >= 0;
+    return '<button data-f data-news="' + k + '" class="' + (on ? "on" : "") + '">' + (on ? "✓ " : "") + esc(NEWS[k].name) + '</button>';
+  }).join("");
+  bindAll("#newsChips button", function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-news"), i = S.news.indexOf(k);
+      if (i >= 0){ if (S.news.length > 1) S.news.splice(i, 1); } else S.news.push(k);
+      saveSettings(); renderSettings(); focusSel('[data-news="' + k + '"]'); loadNews();
+    };
+  });
+}
+function focusSel(sel){ var el = settingsEl.querySelector(sel); if (el) el.focus(); }
+function openSettings(){ renderSettings(); settingsEl.classList.remove("hidden"); settingsEl.querySelector(".panel").scrollTop = 0; $("#cityInput").focus(); }
+function closeSettings(){
+  if (!S.onboarded){ S.onboarded = true; saveSettings(); }
+  settingsEl.classList.add("hidden"); $("#cityList").innerHTML = ""; $("#teamList").innerHTML = "";
+  if (document.activeElement) document.activeElement.blur();
+}
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
+}
+window.painelRemote = function(json){
+  var o; try { o = JSON.parse(json); } catch(e){ return; }
+  var before = { city: JSON.stringify(S.city), teams: JSON.stringify(S.teams), news: JSON.stringify(S.news), drive: S.driveFolder + "|" + S.driveKey, f1: S.f1 };
+  ["city", "teams", "f1", "news", "night", "driveFolder", "driveKey"].forEach(function(k){ if (o[k] !== undefined) S[k] = o[k]; });
+  if (!Array.isArray(S.news) || !S.news.length) S.news = ["g1"];
+  if (!Array.isArray(S.teams)) S.teams = [];
+  S.onboarded = true; saveSettings();
+  if (JSON.stringify(S.city) !== before.city) loadWeather();
+  if (JSON.stringify(S.news) !== before.news) loadNews();
+  if (JSON.stringify(S.teams) !== before.teams){ sportIdx = 0; S.teams.forEach(function(t){ if (!TEAMDATA[t.id]) loadTeam(t); }); }
+  if (S.f1 && !before.f1) loadF1();
+  renderSports(); applyNight();
+  if (S.driveFolder + "|" + S.driveKey !== before.drive) loadPhotos();
+  if (isOpen()) closeSettings();
+  toast("Configurações atualizadas pelo celular");
+};
+window.painelPhotosChanged = function(){ loadPhotos(); toast("Fotos atualizadas"); };
+window.painelMenu = function(){ if (isOpen()) closeSettings(); else openSettings(); };
+window.painelResume = function(){ loadWeather(); loadFx(); loadNews(); loadAllSports(); loadPhotos(); };
+window.painelBack = function(){ if (isOpen()){ closeSettings(); return true; } return false; };
+
+function searchCity(){
+  var q = $("#cityInput").value.trim(), box = $("#cityList");
+  if (!q) return;
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetchJSON("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(d){
+    var list = d.results || [];
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhuma cidade encontrada</div>'; return; }
+    box.innerHTML = list.map(function(r, i){
+      return '<button data-f data-i="' + i + '">' + esc(r.name) + (r.admin1 ? ", " + esc(r.admin1) : "") + ' <span class="muted">' + esc(r.country || "") + '</span></button>';
+    }).join("");
+    bindAll("#cityList button", function(b){
+      b.onclick = function(){
+        var r = list[+b.getAttribute("data-i")];
+        S.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude };
+        saveSettings(); box.innerHTML = ""; $("#cityInput").value = ""; renderSettings(); $("#teamInput").focus(); loadWeather();
+      };
+    });
+    box.querySelector("button").focus();
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora</div>'; });
+}
+function searchTeam(){
+  var q = $("#teamInput").value.trim(), box = $("#teamList");
+  if (!q) return;
+  if (S.teams.length >= MAX_TEAMS){ box.innerHTML = '<div class="note">Você já tem ' + MAX_TEAMS + ' times. Remova um para adicionar outro.</div>'; return; }
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  searchTeamsESPN(q).then(function(list){
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhum time encontrado. Tente outro nome (ex.: Corinthians, Grêmio, Lakers, Celtics).</div>'; return; }
+    box.innerHTML = list.map(function(t, i){
+      var have = S.teams.some(function(x){ return x.id === t.id; });
+      return '<button data-f data-i="' + i + '">' + badgeImg(t.logo, t.name, "xs") + esc(t.name) + ' <span class="muted">' + SPORT_PT[t.sport] + " · " + esc(leagueName(t.league)) + '</span><span class="x">' + (have ? "já adicionado" : "+ adicionar") + '</span></button>';
+    }).join("");
+    bindAll("#teamList button", function(b){
+      b.onclick = function(){
+        var t = list[+b.getAttribute("data-i")];
+        if (!S.teams.some(function(x){ return x.id === t.id; }) && S.teams.length < MAX_TEAMS){
+          S.teams.push(t); saveSettings(); loadTeam(t);
+          sportIdx = S.teams.length - 1;
+        }
+        box.innerHTML = ""; $("#teamInput").value = ""; renderSettings(); renderSports(); $("#teamInput").focus();
+      };
+    });
+    box.querySelector("button").focus();
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora</div>'; });
+}
+$("#citySearch").onclick = searchCity;
+$("#teamSearch").onclick = searchTeam;
+$("#f1On").onclick = function(){ S.f1 = true; saveSettings(); renderSettings(); loadF1(); renderSports(); $("#f1On").focus(); };
+$("#f1Off").onclick = function(){ S.f1 = false; saveSettings(); renderSettings(); renderSports(); $("#f1Off").focus(); };
+$("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderSettings(); applyNight(); $("#nightOn").focus(); };
+$("#nightOff").onclick = function(){ S.night = false; saveSettings(); renderSettings(); applyNight(); $("#nightOff").focus(); };
+function saveDrive(){
+  var v = $("#driveInput").value.trim();
+  if (v && !driveFolderId(v)){ $("#phInfo").innerHTML = "<b>Esse link não parece ser de uma pasta do Google Drive.</b><br>" + photoHelp(); return; }
+  S.driveFolder = v; saveSettings(); $("#driveInput").value = "";
+  DRIVE_STATUS = v ? "Lendo a pasta…" : ""; renderSettings(); $("#driveInput").focus();
+  loadPhotos().then(renderSettings);
+}
+function saveDriveKey(){
+  S.driveKey = $("#driveKeyInput").value.trim(); saveSettings(); $("#driveKeyInput").value = "";
+  DRIVE_STATUS = "Lendo a pasta…"; renderSettings(); $("#driveKeyInput").focus();
+  loadPhotos().then(renderSettings);
+}
+$("#driveSave").onclick = saveDrive;
+$("#driveKeySave").onclick = saveDriveKey;
+$("#closeBtn").onclick = closeSettings;
+
+function moveFocus(dir){
+  var f = [].filter.call(settingsEl.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null; });
+  if (!f.length) return;
+  var i = f.indexOf(document.activeElement);
+  var n = i < 0 ? 0 : Math.max(0, Math.min(f.length - 1, i + dir));
+  f[n].focus();
+  if (f[n].scrollIntoView) f[n].scrollIntoView({ block: "nearest" });
+}
+document.addEventListener("keydown", function(e){
+  var k = e.key, code = e.keyCode;
+  if (!isOpen()){
+    if (k === "Enter" || k === " " || k === "ContextMenu" || k === "m" || code === 13 || code === 82 || code === 23){ e.preventDefault(); openSettings(); }
+    else if (k === "ArrowRight"){ e.preventDefault(); stepSports(1); }
+    else if (k === "ArrowLeft"){ e.preventDefault(); stepSports(-1); }
+    else if (k === "ArrowDown"){ e.preventDefault(); stepNews(1); }
+    else if (k === "ArrowUp"){ e.preventDefault(); stepNews(-1); }
+    return;
+  }
+  if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); closeSettings(); return; }
+  var a = document.activeElement, inInput = a && a.tagName === "INPUT";
+  if (k === "ArrowDown" || (k === "ArrowRight" && !inInput)){ e.preventDefault(); moveFocus(1); }
+  else if (k === "ArrowUp" || (k === "ArrowLeft" && !inInput)){ e.preventDefault(); moveFocus(-1); }
+  else if ((k === "Enter" || code === 13) && inInput){ e.preventDefault(); ({ cityInput: searchCity, teamInput: searchTeam, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})(); }
+});
+
+/* ---------- Início ---------- */
+tickClock(); setInterval(tickClock, 1000);
+applyNight(); setInterval(applyNight, 60e3);
+setInterval(shiftGrid, 4 * 60e3);
+
+var cw = cacheGet(weatherKey()); if (cw) renderWeather(cw);
+FX = cacheGet("fx"); FXH = cacheGet("fxh") || {}; if (FX) renderFx();
+NEWS_ITEMS = cacheGet("news:" + newsSources().join(",")) || []; if (NEWS_ITEMS.length) renderNews();
+
+loadWeather(); setInterval(loadWeather, 15 * 60e3);
+loadFx(); setInterval(loadFx, 5 * 60e3);
+loadFxHist(); setInterval(loadFxHist, 60 * 60e3);
+loadNews(); setInterval(loadNews, 15 * 60e3);
+newsTimer = setInterval(function(){ stepNews(1); }, 20e3);
+migrateTeams().then(loadAllSports); setInterval(loadAllSports, 30 * 60e3); setInterval(liveRefresh, 2 * 60e3);
+sportTimer = setInterval(function(){ stepSports(1); }, 15e3);
+loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
+
+if (IS_APP) saveSettings();
+if (!S.onboarded) openSettings();
+})();
+</script>
+</body>
+</html>

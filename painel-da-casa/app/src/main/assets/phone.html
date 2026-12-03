@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>Painel da Casa · Configurar</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#e4e7ec;--text:#14181f;--muted:#6b7585;--accent:#e0a12e;--accent-bg:#fff4dc;--ok:#1f9d55;--bad:#d64545}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:5rem}
+header{background:#0a0e13;color:#eef2f6;padding:1.4rem 1.2rem 1.2rem;padding-top:calc(1.4rem + env(safe-area-inset-top))}
+header h1{font-size:1.35rem;font-weight:600}
+header p{color:#9aa6b6;font-size:.92rem;margin-top:.2rem}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;margin-top:.7rem;color:#c9d3df}
+.status i{width:.55rem;height:.55rem;border-radius:50%;background:#8996a7;display:inline-block}
+.status.on i{background:#4fd18b}.status.off i{background:#ff6b6b}
+main{max-width:34rem;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.1rem 1.2rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;font-weight:600;margin-bottom:.2rem}
+.card .help{color:var(--muted);font-size:.88rem;margin-bottom:.8rem}
+.cur{font-weight:500;margin-bottom:.7rem}
+.row{display:flex;gap:.5rem}
+input[type=text],input[type=url]{flex:1;min-width:0;font:inherit;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.7rem;background:#fafbfc}
+input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+button{font:inherit;font-weight:500;border:1px solid var(--line);background:#fff;border-radius:.7rem;padding:.65rem .95rem;color:var(--text);cursor:pointer}
+button.main{background:#14181f;color:#fff;border-color:#14181f}
+button:disabled{opacity:.5}
+.list{display:grid;gap:.45rem;margin-top:.6rem}
+.list:empty{display:none}
+.item{display:flex;align-items:center;gap:.7rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.7rem;background:#fff;text-align:left;width:100%}
+.item img,.item .ph{width:1.9rem;height:1.9rem;object-fit:contain;flex:none}
+.item .ph{border-radius:50%;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--muted)}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t span{font-size:.82rem;color:var(--muted)}
+.item .x{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.item .x.add{color:var(--accent);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{border-radius:2rem;padding:.5rem .9rem;font-size:.92rem}
+.chip.on{background:var(--accent-bg);border-color:var(--accent);color:#6b4a07;font-weight:600}
+.seg{display:flex;background:#eef0f3;border-radius:.75rem;padding:.25rem;gap:.25rem}
+.seg button{flex:1;border:0;background:transparent;padding:.55rem}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.note{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.upload{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.9rem;border:2px dashed #cfd5de;border-radius:.9rem;background:#fafbfc;font-weight:600;cursor:pointer}
+.upload input{display:none}
+.bar{height:.4rem;background:#eef0f3;border-radius:1rem;overflow:hidden;margin-top:.7rem;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.8rem}
+.grid div{position:relative;aspect-ratio:1;border-radius:.55rem;overflow:hidden;background:#eef0f3}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid button{position:absolute;top:.3rem;right:.3rem;width:1.8rem;height:1.8rem;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:0;font-size:1rem;line-height:1}
+details summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-top:.8rem}
+.saved{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:#14181f;color:#fff;padding:.7rem 1.2rem;border-radius:2rem;font-size:.92rem;font-weight:500;transition:transform .3s;z-index:5;white-space:nowrap}
+.saved.show{transform:translateX(-50%) translateY(0)}
+.saved.err{background:var(--bad)}
+.blocked{padding:2rem 1.2rem;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel da Casa</h1>
+  <p>Tudo o que você mudar aqui aparece na TV na hora.</p>
+  <div class="status" id="status"><i></i><span>Conectando à TV…</span></div>
+</header>
+
+<main id="app">
+  <section class="card">
+    <h2>Fotos</h2>
+    <div class="help">Escolha fotos da galeria. Elas são reduzidas para o tamanho da TV antes de enviar.</div>
+    <label class="upload">＋ Enviar fotos<input type="file" id="files" accept="image/*" multiple></label>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="note" id="upMsg"></div>
+    <div class="grid" id="grid"></div>
+    <details id="driveBox">
+      <summary>Usar uma pasta do Google Drive (opcional)</summary>
+      <div class="note">Crie uma pasta no Drive, compartilhe como “Qualquer pessoa com o link” e cole o link aqui. As fotos da pasta aparecem junto com as enviadas.</div>
+      <div class="row" style="margin-top:.6rem"><input type="url" id="drive" placeholder="Link da pasta do Drive"><button id="driveSave">Salvar</button></div>
+      <div class="row" style="margin-top:.5rem"><input type="text" id="driveKey" placeholder="Chave da API (só se a pasta não carregar)"><button id="driveKeySave">Salvar</button></div>
+      <div class="note" id="driveCur"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Cidade</h2>
+    <div class="help">Usada na previsão do tempo.</div>
+    <div class="cur" id="cityCur"></div>
+    <div class="row"><input type="text" id="cityQ" placeholder="Buscar cidade" enterkeyhint="search"><button id="cityBtn">Buscar</button></div>
+    <div class="list" id="cityList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Times</h2>
+    <div class="help">Futebol e basquete (NBA), até 5 times.</div>
+    <div class="list" id="myTeams"></div>
+    <div class="row" style="margin-top:.7rem"><input type="text" id="teamQ" placeholder="Ex.: Corinthians, Grêmio, Lakers" enterkeyhint="search"><button id="teamBtn">Buscar</button></div>
+    <div class="list" id="teamList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Fórmula 1</h2>
+    <div class="seg" id="f1"><button data-v="1">Acompanhar</button><button data-v="0">Não acompanhar</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Notícias</h2>
+    <div class="help">Escolha uma ou mais fontes.</div>
+    <div class="chips" id="news"></div>
+  </section>
+
+  <section class="card">
+    <h2>Escurecer a tela à noite</h2>
+    <div class="help">Das 23h às 6h.</div>
+    <div class="seg" id="night"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div>
+  </section>
+</main>
+
+<div class="saved" id="saved"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var K = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || "";
+function api(path){ return path + (path.indexOf("?") < 0 ? "?" : "&") + "k=" + encodeURIComponent(K); }
+
+var NEWS = { g1: "g1", g1sp: "g1 São Paulo", ge: "ge (esportes)", folha: "Folha", bbc: "BBC Brasil", cnn: "CNN Brasil", uol: "UOL", abr: "Agência Brasil", tec: "TecMundo" };
+var SPORT_PT = { soccer: "Futebol", basketball: "Basquete" };
+var LEAGUE_PT = {"bra.1":"Brasileirão Série A","bra.2":"Brasileirão Série B","bra.3":"Brasileirão Série C","eng.1":"Premier League","esp.1":"LaLiga","ita.1":"Serie A (Itália)","ger.1":"Bundesliga","fra.1":"Ligue 1","por.1":"Liga Portugal","arg.1":"Liga Argentina","usa.1":"MLS","nba":"NBA","wnba":"WNBA","mens-college-basketball":"NCAA"};
+function leagueName(s){ return LEAGUE_PT[s] || String(s || "").toUpperCase(); }
+var MAX_TEAMS = 5;
+var S = null;
+
+function status(cls, text){ var el = $("#status"); el.className = "status " + cls; el.querySelector("span").textContent = text; }
+function flash(msg, err){
+  var el = $("#saved"); el.textContent = msg; el.className = "saved show" + (err ? " err" : "");
+  clearTimeout(flash._t); flash._t = setTimeout(function(){ el.className = "saved" + (err ? " err" : ""); }, 2200);
+}
+function fail(e){
+  if (e && e.code === 403){
+    $("#app").innerHTML = '<div class="blocked">Este link não vale mais.<br>Aperte <b>OK</b> no controle da TV e leia o QR code de novo.</div>';
+    status("off", "Código inválido"); return;
+  }
+  status("off", "Não encontrei a TV"); flash("Não encontrei a TV. Confira o Wi-Fi e se o app está aberto.", true);
+}
+function req(method, path, body, type){
+  return fetch(api(path), { method: method, body: body, headers: type ? { "Content-Type": type } : {} }).then(function(r){
+    if (r.status === 403){ var e = new Error("403"); e.code = 403; throw e; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+function save(msg){
+  return req("POST", "/api/settings", JSON.stringify(S), "application/json").then(function(){
+    status("on", "Conectado à TV"); flash(msg || "Salvo na TV ✓");
+  }).catch(fail);
+}
+
+/* ---------- render ---------- */
+function badge(url, name){
+  var ini = esc(String(name || "?").slice(0, 2).toUpperCase());
+  return url ? '<img src="' + esc(url) + '" alt="" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>' + ini + '</span>\'">' : '<span class="ph">' + ini + '</span>';
+}
+function render(){
+  $("#cityCur").textContent = S.city ? S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "") : "—";
+  $("#myTeams").innerHTML = (S.teams || []).map(function(t, i){
+    return '<button class="item" data-rm="' + i + '">' + badge(t.logo, t.name) + '<span class="t"><b>' + esc(t.name) + '</b><span>' + (SPORT_PT[t.sport] || "") + " · " + esc(leagueName(t.league)) + '</span></span><span class="x">Remover</span></button>';
+  }).join("") || '<div class="note">Nenhum time ainda.</div>';
+  [].forEach.call(document.querySelectorAll("[data-rm]"), function(b){
+    b.onclick = function(){ var t = S.teams.splice(+b.getAttribute("data-rm"), 1)[0]; render(); save((t ? t.name : "Time") + " removido"); };
+  });
+  seg("#f1", S.f1 !== false);
+  seg("#night", S.night !== false);
+  $("#news").innerHTML = Object.keys(NEWS).map(function(k){
+    return '<button class="chip' + (S.news.indexOf(k) >= 0 ? " on" : "") + '" data-n="' + k + '">' + (S.news.indexOf(k) >= 0 ? "✓ " : "") + esc(NEWS[k]) + '</button>';
+  }).join("");
+  [].forEach.call(document.querySelectorAll("[data-n]"), function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-n"), i = S.news.indexOf(k);
+      if (i >= 0){ if (S.news.length === 1){ flash("Deixe pelo menos uma fonte", true); return; } S.news.splice(i, 1); } else S.news.push(k);
+      render(); save();
+    };
+  });
+  $("#driveCur").textContent = S.driveFolder ? "Pasta configurada" + (S.driveKey ? " (com chave)" : "") + "." : "";
+  if (S.driveFolder) $("#driveBox").open = true;
+}
+function seg(sel, on){
+  var bs = document.querySelectorAll(sel + " button");
+  bs[0].className = on ? "on" : ""; bs[1].className = on ? "" : "on";
+}
+function bindSeg(sel, key){
+  [].forEach.call(document.querySelectorAll(sel + " button"), function(b){
+    b.onclick = function(){ S[key] = b.getAttribute("data-v") === "1"; render(); save(); };
+  });
+}
+
+/* ---------- cidade ---------- */
+function searchCity(){
+  var q = $("#cityQ").value.trim(), box = $("#cityList"); if (!q) return;
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+    var list = d.results || [];
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhuma cidade encontrada.</div>'; return; }
+    box.innerHTML = list.map(function(r, i){
+      return '<button class="item" data-c="' + i + '"><span class="t"><b>' + esc(r.name) + '</b><span>' + esc([r.admin1, r.country].filter(Boolean).join(" · ")) + '</span></span><span class="x add">Escolher</span></button>';
+    }).join("");
+    [].forEach.call(box.querySelectorAll("[data-c]"), function(b){
+      b.onclick = function(){
+        var r = list[+b.getAttribute("data-c")];
+        S.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude };
+        box.innerHTML = ""; $("#cityQ").value = ""; render(); save("Cidade: " + r.name);
+      };
+    });
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora.</div>'; });
+}
+
+/* ---------- times (ESPN) ---------- */
+var YOUTH = /\b(U-?\d{2}|S\d{2}|Sub-?\d{2}|AP)\b/i;
+function searchTeams(){
+  var q = $("#teamQ").value.trim(), box = $("#teamList"); if (!q) return;
+  if ((S.teams || []).length >= MAX_TEAMS){ box.innerHTML = '<div class="note">Você já tem ' + MAX_TEAMS + ' times. Remova um para adicionar outro.</div>'; return; }
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetch("https://site.web.api.espn.com/apis/common/v3/search?type=team&limit=25&query=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+    var seen = {}, items = (d.items || []).filter(function(x){ var k = x.id + ":" + x.sport; if (!SPORT_PT[x.sport] || !x.id || seen[k]) return false; seen[k] = 1; return true; });
+    var adult = items.filter(function(x){ return !YOUTH.test(x.displayName); });
+    var list = (adult.length ? adult : items).slice(0, 8).map(function(x){
+      return { src: "espn", id: String(x.id), name: x.displayName, sport: x.sport, league: x.defaultLeagueSlug || x.league, logo: x.logos && x.logos[0] ? x.logos[0].href : null };
+    });
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhum time encontrado.</div>'; return; }
+    box.innerHTML = list.map(function(t, i){
+      var have = S.teams.some(function(x){ return x.id === t.id; });
+      return '<button class="item" data-t="' + i + '">' + badge(t.logo, t.name) + '<span class="t"><b>' + esc(t.name) + '</b><span>' + SPORT_PT[t.sport] + " · " + esc(leagueName(t.league)) + '</span></span><span class="x' + (have ? "" : " add") + '">' + (have ? "Já está" : "Adicionar") + '</span></button>';
+    }).join("");
+    [].forEach.call(box.querySelectorAll("[data-t]"), function(b){
+      b.onclick = function(){
+        var t = list[+b.getAttribute("data-t")];
+        if (!S.teams.some(function(x){ return x.id === t.id; })) S.teams.push(t);
+        box.innerHTML = ""; $("#teamQ").value = ""; render(); save(t.name + " adicionado");
+      };
+    });
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora.</div>'; });
+}
+
+/* ---------- fotos ---------- */
+function loadPhotos(){
+  return req("GET", "/api/photos").then(function(list){
+    $("#grid").innerHTML = list.map(function(f){
+      return '<div><img loading="lazy" src="' + esc(api("/photo/" + encodeURIComponent(f.name))) + '" alt=""><button data-del="' + esc(f.name) + '" aria-label="Apagar">×</button></div>';
+    }).join("");
+    $("#upMsg").textContent = list.length ? list.length + " foto(s) na TV" : "Nenhuma foto enviada ainda.";
+    [].forEach.call(document.querySelectorAll("[data-del]"), function(b){
+      b.onclick = function(){
+        if (!confirm("Apagar esta foto da TV?")) return;
+        req("POST", "/api/photos/delete?name=" + encodeURIComponent(b.getAttribute("data-del"))).then(function(){ flash("Foto apagada"); loadPhotos(); }).catch(fail);
+      };
+    });
+  });
+}
+function shrink(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 1920, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error("blob")); }, "image/jpeg", 0.86);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("img")); };
+    img.src = url;
+  });
+}
+function upload(files){
+  files = [].slice.call(files || []); if (!files.length) return;
+  var bar = $("#bar"), fill = bar.querySelector("i"), done = 0, bad = 0;
+  bar.style.display = "block"; fill.style.width = "0";
+  function next(i){
+    if (i >= files.length){
+      bar.style.display = "none"; $("#files").value = "";
+      flash(done + " foto(s) enviada(s)" + (bad ? ", " + bad + " com erro" : ""), bad > 0 && done === 0);
+      return loadPhotos();
+    }
+    $("#upMsg").textContent = "Enviando " + (i + 1) + " de " + files.length + "…";
+    var name = (files[i].name || "foto").replace(/\.[^.]+$/, "") + ".jpg";
+    return shrink(files[i]).then(function(blob){
+      return req("POST", "/api/photos?name=" + encodeURIComponent(name), blob, "image/jpeg");
+    }).then(function(){ done++; }, function(e){ if (e && e.code === 403) throw e; bad++; }).then(function(){
+      fill.style.width = Math.round((i + 1) / files.length * 100) + "%";
+      return next(i + 1);
+    });
+  }
+  next(0).catch(fail);
+}
+
+/* ---------- Drive ---------- */
+function driveId(v){ v = String(v || "").trim(); var m = v.match(/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/); return m ? m[1] : (/^[\w-]{10,}$/.test(v) ? v : ""); }
+
+/* ---------- início ---------- */
+$("#cityBtn").onclick = searchCity;
+$("#teamBtn").onclick = searchTeams;
+$("#cityQ").onkeydown = function(e){ if (e.key === "Enter") searchCity(); };
+$("#teamQ").onkeydown = function(e){ if (e.key === "Enter") searchTeams(); };
+$("#files").onchange = function(){ upload(this.files); };
+$("#driveSave").onclick = function(){
+  var v = $("#drive").value.trim();
+  if (v && !driveId(v)){ flash("Esse link não é de uma pasta do Drive", true); return; }
+  S.driveFolder = v; $("#drive").value = ""; render(); save(v ? "Pasta do Drive salva" : "Pasta do Drive removida");
+};
+$("#driveKeySave").onclick = function(){ S.driveKey = $("#driveKey").value.trim(); $("#driveKey").value = ""; render(); save("Chave salva"); };
+bindSeg("#f1", "f1"); bindSeg("#night", "night");
+
+if (!K){ fail({ code: 403 }); return; }
+req("GET", "/api/settings").then(function(s){
+  S = s || {};
+  S.teams = Array.isArray(S.teams) ? S.teams : [];
+  S.news = Array.isArray(S.news) && S.news.length ? S.news : ["g1"];
+  if (!S.city) S.city = { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 };
+  status("on", "Conectado à TV");
+  render();
+  return loadPhotos();
+}).catch(fail);
+})();
+</script>
+</body>
+</html>
