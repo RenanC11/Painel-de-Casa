@@ -14,6 +14,12 @@ android {
         targetSdk 34
         versionCode buildNumber
         versionName "1.0.${buildNumber}"
+        // Repositório onde o GitHub publica o APK (o app usa isso para se atualizar sozinho)
+        buildConfigField "String", "UPDATE_REPO", "\"${System.getenv('GITHUB_REPOSITORY') ?: 'RenanC11/Painel-de-Casa'}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     // Chave fixa: assim cada versão nova instala por cima da anterior sem apagar as configurações.

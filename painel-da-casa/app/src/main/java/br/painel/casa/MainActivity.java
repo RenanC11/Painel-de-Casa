@@ -35,6 +35,7 @@ public class MainActivity extends Activity implements PhoneServer.Backend {
     private WebView web;
     private PhoneServer server;
     private SharedPreferences prefs;
+    private Updater updater;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -68,6 +69,13 @@ public class MainActivity extends Activity implements PhoneServer.Backend {
 
         server = new PhoneServer(this, PORT);
         server.start();
+
+        updater = new Updater(this, new Updater.Listener() {
+            @Override public void progress(int p) { js("window.painelUpdateProgress && window.painelUpdateProgress(" + p + ")"); }
+            @Override public void ready() { js("window.painelUpdateReady && window.painelUpdateReady()"); }
+            @Override public void needsPermission() { js("window.painelUpdatePermission && window.painelUpdatePermission()"); }
+            @Override public void error(String m) { js("window.painelUpdateError && window.painelUpdateError(" + quote(m) + ")"); }
+        });
 
         web.loadUrl("file:///android_asset/index.html");
         web.requestFocus();
@@ -256,5 +264,28 @@ public class MainActivity extends Activity implements PhoneServer.Backend {
 
         @JavascriptInterface
         public String device() { return Build.MANUFACTURER + " " + Build.MODEL; }
+
+        @JavascriptInterface
+        public int versionCode() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+            catch (Exception e) { return 0; }
+        }
+
+        /** Repositório do GitHub onde o APK é publicado (definido na hora de compilar). */
+        @JavascriptInterface
+        public String updateRepo() { return BuildConfig.UPDATE_REPO; }
+
+        @JavascriptInterface
+        public void installUpdate(String url) {
+            if (url != null && url.startsWith("https://")) updater.download(url);
+        }
+
+        /** Depois de liberar a permissão de instalar, tenta de novo com o arquivo já baixado. */
+        @JavascriptInterface
+        public boolean retryInstall() {
+            if (!updater.hasDownload()) return false;
+            runOnUiThread(new Runnable() { @Override public void run() { updater.install(); } });
+            return true;
+        }
     }
 }

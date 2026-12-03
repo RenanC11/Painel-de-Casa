@@ -262,6 +262,18 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 .ph-qr .qr{width:8rem;height:8rem;padding:.45rem}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.8rem 1.4rem;border-radius:2rem;font-size:1.1rem;font-weight:500;z-index:20;opacity:0;transition:opacity .4s}
 .toast.show{opacity:1}
+#upd{z-index:15}
+.upanel{width:min(40rem,90vw);background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:2rem 2.2rem;color:var(--text);text-align:center}
+.u-ico{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.upanel h2{font-size:1.6rem;font-weight:500;margin-bottom:.5rem}
+.upanel p{color:var(--soft);font-size:1.05rem;line-height:1.45}
+.upanel p.note{color:var(--muted);font-size:.95rem;margin-top:.6rem;min-height:1.4rem}
+.ubar{height:.5rem;background:var(--line);border-radius:1rem;overflow:hidden;margin:1.2rem 0 .2rem}
+.ubar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.u-btns{justify-content:center;margin-top:1.4rem}
+.u-btns button{min-width:11rem}
+.u-btns button:disabled{opacity:.5}
+#upd button:focus{outline:.22rem solid var(--accent);outline-offset:.15rem}
 </style>
 </head>
 <body class="lay-blocos bg-solido">
@@ -350,6 +362,17 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 <div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
 <div class="toast" id="toast"></div>
 
+<div class="overlay hidden" id="upd">
+  <div class="upanel">
+    <div class="u-ico">↑</div>
+    <h2>Nova versão disponível</h2>
+    <p id="updText"></p>
+    <div class="ubar hidden" id="updBarW"><i id="updBar"></i></div>
+    <p class="note" id="updMsg"></p>
+    <div class="row u-btns"><button id="updLater">Depois</button><button class="primary" id="updNow">Atualizar agora</button></div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="settings">
   <div class="panel">
     <div class="p-head">
@@ -430,6 +453,14 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
             <div class="row"><input id="driveInput" data-f placeholder="Cole o link da pasta compartilhada"><button data-f id="driveSave">Salvar</button></div>
             <div class="row" style="margin-top:.6rem"><input id="driveKeyInput" data-f placeholder="Chave da API do Google (opcional)"><button data-f id="driveKeySave">Salvar</button></div>
           </div>
+        </section>
+
+        <section class="pane" data-pane="sobre">
+          <h3>Atualizações</h3>
+          <div class="desc">O app procura versões novas sozinho sempre que abre. Você também pode procurar agora.</div>
+          <div class="cur" id="verCur"></div>
+          <div class="note" id="updStatus"></div>
+          <div class="chips" style="margin-top:1.2rem"><button data-f id="updCheck">Procurar atualização</button><button data-f class="on hidden" id="updGo">Atualizar agora</button></div>
         </section>
 
         <section class="pane" data-pane="tela">
@@ -1199,7 +1230,7 @@ function flashHint(){ var h = $("#kHint"); if (S.layout === "blocos" && shown("c
 var settingsEl = $("#settings");
 var TABS = [
   ["celular", "Celular"], ["layout", "Layout"], ["mostrar", "O que mostrar"], ["cores", "Cores e fundo"],
-  ["local", "Cidade e esportes"], ["noticias", "Notícias"], ["fotos", "Fotos"], ["tela", "Tela"]
+  ["local", "Cidade e esportes"], ["noticias", "Notícias"], ["fotos", "Fotos"], ["tela", "Tela"], ["sobre", "Atualizações"]
 ];
 var WIZ = [], wizStep = 0, curTab = "layout", wizard = false;
 function isOpen(){ return !settingsEl.classList.contains("hidden"); }
@@ -1331,6 +1362,9 @@ function renderPanes(){
   $("#driveCur").innerHTML = did ? "Pasta: <span class=\"muted\">" + esc(did.slice(0, 8)) + "…" + esc(did.slice(-4)) + "</span>" + (S.driveKey ? ' · <span class="muted">com chave</span>' : "") : "Nenhuma pasta configurada";
   renderPhotoInfo();
 
+  /* Atualizações */
+  renderUpdPane();
+
   /* Tela */
   $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
 }
@@ -1391,8 +1425,12 @@ window.painelRemote = function(json){
 };
 window.painelPhotosChanged = function(){ loadPhotos(); toast("Fotos atualizadas"); };
 window.painelMenu = function(){ if (isOpen()) closeSettings(); else openSettings(); };
-window.painelResume = function(){ loadWeather(); loadFx(); loadNews(); loadAllSports(); loadPhotos(); };
+window.painelResume = function(){
+  loadWeather(); loadFx(); loadNews(); loadAllSports(); loadPhotos();
+  if (updPending && window.PainelAndroid && window.PainelAndroid.retryInstall){ updPending = false; window.PainelAndroid.retryInstall(); }
+};
 window.painelBack = function(){
+  if (updOpen()){ closeUpd(true); return true; }
   if (!isOpen()) return false;
   if (wizard){ if (wizStep > 0) wizGo(-1); else closeSettings(); return true; }
   var a = document.activeElement;
@@ -1490,6 +1528,13 @@ function spatial(dir){
 }
 document.addEventListener("keydown", function(e){
   var k = e.key, code = e.keyCode;
+  if (updOpen()){
+    if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); closeUpd(true); }
+    else if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown"){
+      e.preventDefault(); (document.activeElement === $("#updNow") ? $("#updLater") : $("#updNow")).focus();
+    }
+    return;
+  }
   if (!isOpen()){
     if (k === "Enter" || k === " " || k === "ContextMenu" || k === "m" || code === 13 || code === 82 || code === 23){ e.preventDefault(); openSettings(); }
     else if (k === "ArrowRight"){ e.preventDefault(); stepSports(1); flashHint(); }
@@ -1504,6 +1549,74 @@ document.addEventListener("keydown", function(e){
   if (dirs[k] && !(inInput && (k === "ArrowLeft" || k === "ArrowRight"))){ e.preventDefault(); spatial(dirs[k]); }
   else if ((k === "Enter" || code === 13) && inInput){ e.preventDefault(); ({ cityInput: searchCity, teamInput: searchTeam, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})(); }
 });
+
+/* ---------- Atualizações automáticas (GitHub Releases) ---------- */
+var UPD = null, updPending = false, updBusy = false;
+function updOpen(){ return !$("#upd").classList.contains("hidden"); }
+function appVersion(){ try { return IS_APP && window.PainelAndroid.version ? window.PainelAndroid.version() : ""; } catch(e){ return ""; } }
+function setUpdStatus(t){ var el = $("#updStatus"); if (el) el.textContent = t; }
+function renderUpdPane(){
+  var v = appVersion();
+  $("#verCur").textContent = "Versão instalada: " + (v || "—");
+  $("#updCheck").classList.toggle("hidden", !!UPD);
+  $("#updGo").classList.toggle("hidden", !UPD);
+  if (UPD) setUpdStatus("Nova versão disponível: " + UPD.name + ".");
+  else if (!IS_APP) setUpdStatus("As atualizações automáticas funcionam no app do Fire TV.");
+}
+function checkUpdate(manual){
+  if (!IS_APP || !window.PainelAndroid.updateRepo){ renderUpdPane(); return Promise.resolve(null); }
+  var repo = window.PainelAndroid.updateRepo();
+  if (manual) setUpdStatus("Procurando…");
+  return fetchJSON("https://api.github.com/repos/" + repo + "/releases/latest").then(function(r){
+    var m = String(r.tag_name || "").match(/(\d+)\s*$/), n = m ? +m[1] : 0, cur = +window.PainelAndroid.versionCode() || 0;
+    var asset = (r.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+    UPD = n > cur && asset ? { n: n, name: String(r.tag_name).replace(/^v/i, ""), url: asset.browser_download_url } : null;
+    renderUpdPane();
+    if (!UPD && manual) setUpdStatus("Você já está na versão mais nova.");
+    if (UPD && !manual){
+      var d = store.get("painel.updSkip", null);
+      if (!d || d.n !== UPD.n || Date.now() - d.at > 864e5) showUpdPrompt();
+    }
+    return UPD;
+  }).catch(function(){ if (manual) setUpdStatus("Não consegui verificar agora. Confira a internet e tente de novo."); return null; });
+}
+function showUpdPrompt(){
+  if (!UPD || isOpen()) return;
+  $("#updText").textContent = "A versão " + UPD.name + " já está pronta. A atualização leva menos de um minuto e mantém suas configurações e fotos.";
+  if (!updBusy){ $("#updMsg").textContent = ""; $("#updBar").style.width = "0"; $("#updBarW").classList.add("hidden"); $("#updNow").disabled = false; }
+  $("#upd").classList.remove("hidden"); $("#updNow").focus();
+}
+function closeUpd(skip){
+  $("#upd").classList.add("hidden");
+  if (skip && UPD && !updBusy) store.set("painel.updSkip", { n: UPD.n, at: Date.now() });
+  if (document.activeElement) document.activeElement.blur();
+}
+function startUpdate(){
+  if (!UPD || updBusy) return;
+  if (isOpen()) closeSettings();
+  showUpdPrompt();
+  updBusy = true; $("#updNow").disabled = true; $("#updBarW").classList.remove("hidden");
+  $("#updBar").style.width = "0"; $("#updMsg").textContent = "Baixando a atualização…";
+  $("#updLater").focus();
+  window.PainelAndroid.installUpdate(UPD.url);
+}
+window.painelUpdateProgress = function(p){ $("#updBar").style.width = p + "%"; $("#updMsg").textContent = "Baixando a atualização… " + p + "%"; };
+window.painelUpdateReady = function(){
+  updBusy = false; $("#updBar").style.width = "100%"; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Na tela que abriu, escolha Instalar. Depois toque em Abrir.";
+};
+window.painelUpdatePermission = function(){
+  updBusy = false; updPending = true; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Só falta uma permissão: na tela que abriu, ative “Painel da Casa” e aperte Voltar. A instalação continua sozinha.";
+};
+window.painelUpdateError = function(m){
+  updBusy = false; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Não foi possível atualizar (" + m + "). Tente de novo em alguns minutos.";
+};
+$("#updNow").onclick = startUpdate;
+$("#updLater").onclick = function(){ closeUpd(true); };
+$("#updCheck").onclick = function(){ checkUpdate(true); };
+$("#updGo").onclick = startUpdate;
 
 /* ---------- Início ---------- */
 cleanLook();
@@ -1527,6 +1640,7 @@ sportTimer = setInterval(function(){ stepSports(1); }, 15e3);
 loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
 
 if (IS_APP) saveSettings();
+setTimeout(function(){ checkUpdate(false); }, 12e3); setInterval(function(){ checkUpdate(false); }, 6 * 3600e3);
 if (!S.onboarded) openSettings(); else flashHint();
 })();
 </script>
